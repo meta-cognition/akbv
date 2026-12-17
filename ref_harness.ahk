@@ -1,4 +1,4 @@
-﻿;=======================================================================|
+;=======================================================================|
 ; The Sankey Builder v2! w/ sqlite! (aka Alaska Budget Visualizer)
 ;   by Dom Pannone, 2020-2025
 ;	
@@ -2671,8 +2671,20 @@ class HarnessLV
 		return A_Args[1]
 	}
 }
+OnError(HarnessError)
+HarnessError(e, mode)
+{
+	FileAppend("ERROR " e.Message " | " e.What " | line " e.Line "`n", A_ScriptDir "\harness_msgbox.log", "UTF-8")
+	ExitApp(2)
+}
+class HarnessGui
+{
+	Destroy()
+	{
+	}
+}
 InitializeDB()
-MyGui := {Destroy: 0}
+MyGui := HarnessGui()
 LV_DoubleClick(HarnessLV(), 1)
 FileAppend("DONE " A_Args[1] "`n", A_ScriptDir "\harness_msgbox.log", "UTF-8")
 ExitApp

@@ -26,9 +26,12 @@ jobs:
       - name: Build scenarios
         run: |
           New-Item -ItemType Directory -Force ref | Out-Null
+          # a MsgBox would wait forever on the runner: log it instead
+          (Get-Content includes\Class_SQLiteDB.ahk -Raw) -replace 'MsgBox\(', 'HarnessMsgBox(' | Set-Content includes\Class_SQLiteDB.ahk -Encoding utf8
           foreach ($id in @("20241202222232", "20241203195858")) {
             $t = Get-Date
-            $p = Start-Process -FilePath "$env:RUNNER_TEMP\ahk\AutoHotkey64.exe" -ArgumentList "/ErrorStdOut", "ref_harness.ahk", $id -Wait -PassThru -NoNewWindow -RedirectStandardError "ref\$id.stderr.txt" -RedirectStandardOutput "ref\$id.stdout.txt"
+            $p = Start-Process -FilePath "$env:RUNNER_TEMP\ahk\AutoHotkey64.exe" -ArgumentList "/ErrorStdOut", "ref_harness.ahk", $id -PassThru -NoNewWindow -RedirectStandardError "ref\$id.stderr.txt" -RedirectStandardOutput "ref\$id.stdout.txt"
+            if (-not $p.WaitForExit(2700000)) { Stop-Process -Id $p.Id -Force; "$id TIMED OUT after 45 min" | Tee-Object -Append ref\runs.txt }
             "$id exit=$($p.ExitCode) seconds=$([int]((Get-Date) - $t).TotalSeconds)" | Tee-Object -Append ref\runs.txt
             if (Test-Path builds\20990101000000) {
               Remove-Item builds\20990101000000\plotly-latest.min.js -ErrorAction SilentlyContinue
