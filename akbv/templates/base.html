@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}AKBV{% endblock %}</title>
+<style>
+	:root { --ink:#1d2330; --muted:#5d6675; --line:#d9dde4; --bg:#f6f7f9; --accent:#0b5cad; --warn:#9a5b00; }
+	* { box-sizing: border-box; }
+	body { margin:0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+	header { background:#fff; border-bottom:1px solid var(--line); padding:14px 28px; display:flex; align-items:baseline; gap:14px; }
+	header a { color:inherit; text-decoration:none; }
+	header h1 { font-size:19px; margin:0; }
+	header span { color:var(--muted); font-size:13px; }
+	main { max-width:1080px; margin:24px auto; padding:0 20px; }
+	section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:18px 20px; margin-bottom:20px; }
+	h2 { font-size:16px; margin:0 0 12px; }
+	table { width:100%; border-collapse:collapse; }
+	th, td { text-align:left; padding:9px 8px; border-top:1px solid var(--line); vertical-align:top; }
+	th { font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); border-top:none; }
+	.muted { color:var(--muted); font-size:13px; }
+	.num { font-variant-numeric: tabular-nums; }
+	button, .button { font:inherit; font-size:14px; padding:6px 12px; border-radius:6px; border:1px solid var(--accent);
+		background:var(--accent); color:#fff; cursor:pointer; text-decoration:none; display:inline-block; }
+	button.secondary, .button.secondary { background:#fff; color:var(--accent); }
+	button:disabled { opacity:.5; cursor:default; }
+	label { display:block; margin:10px 0 4px; font-weight:600; font-size:14px; }
+	label.inline { display:inline; font-weight:normal; margin:0 0 0 4px; }
+	input[type=text] { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; width:100%; max-width:420px; }
+	.row { display:flex; gap:24px; flex-wrap:wrap; }
+	.row > div { flex:1; min-width:240px; }
+	.flash { background:#fff4e0; border:1px solid #f0c98a; color:var(--warn); padding:10px 14px; border-radius:6px; margin-bottom:16px; }
+	pre.log { background:#11151c; color:#d8dee9; padding:14px; border-radius:6px; max-height:460px; overflow:auto; font-size:13px; }
+	details summary { cursor:pointer; color:var(--accent); font-size:14px; }
+	.actions form { display:inline-block; margin:0 6px 6px 0; }
+</style>
+</head>
+<body>
+<header><h1><a href="/">AKBV</a></h1><span>Alaska Budget Visualizer</span></header>
+<main>
+{% for message in get_flashed_messages() %}<div class="flash">{{ message }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>

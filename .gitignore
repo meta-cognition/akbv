@@ -1,3 +1,5 @@
 AHK-Studio Backup/
 builds/*
 !builds/readme.txt
+sqlite/uploads/
+__pycache__/

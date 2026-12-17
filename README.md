@@ -3,6 +3,38 @@ Alaska Budget Visualizer
 
 ![akbv_demo](https://user-images.githubusercontent.com/76786173/109428765-04154680-79a5-11eb-891b-57499ea8225d.gif)
 
+## Running AKBV in your browser (Python version)
+
+The Python version does the same import and build as `AKBV.ahk`, from a page in your browser.
+It uses the same `sqlite/budget.db`, `builds`, `project_files` and `legfin/cache` folders, so both versions
+see the same scenarios and builds.
+
+One-time setup, with [Python 3](https://www.python.org/downloads/) installed:
+
+```
+py -3 -m pip install -r requirements.txt
+```
+
+Then, from this folder:
+
+```
+py -3 -m akbv
+```
+
+Your browser opens http://127.0.0.1:8765. The page is only reachable from your own computer. Close the
+command window to stop it.
+
+- **Scenarios:** click **Build** to build one. Tick **Download latest fund sheets** to refresh them from
+  Legislative Finance (a few minutes); leave it unticked to use the saved copies. Progress shows while it builds,
+  then links open the operating and capital menus.
+- **Import ABS files:** choose the 1512 and 272 exports and, optionally, the Capital Project Summaries PDF.
+  You can check the budget names and fiscal year before importing.
+- **Add project PDF:** split a project summaries PDF for a scenario that doesn't have one yet.
+- **Builds:** reopen any earlier build.
+
+The code is in `akbv/`. `akbv/builder.py` follows `AKBV.ahk`'s build step by step and uses the same HTML templates
+in `resources/html_templates`.
+
 ## Capital project PDFs
 
 Capital department pages link each appropriation and allocation to its project summary PDF (`omb_files/<refnum>.pdf` in the build).

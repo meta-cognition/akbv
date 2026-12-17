@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+	<h2>Check the names</h2>
+	<p class="muted">Files: {{ file_1512 }}, {{ file_272 }}{% if pdf %}, {{ pdf }}{% endif %}</p>
+	<form method="post" action="/import/{{ token }}">
+		<input type="hidden" name="file_1512" value="{{ file_1512 }}">
+		<input type="hidden" name="file_272" value="{{ file_272 }}">
+		<input type="hidden" name="pdf" value="{{ pdf or '' }}">
+		<label for="op_name">Operating budget name <span class="muted">(scenario {{ info.op_scenario }})</span></label>
+		<input type="text" id="op_name" name="op_name" value="{{ info.op_name }}" required>
+		<label for="cap_name">Capital budget name <span class="muted">(scenario {{ info.cap_scenario }})</span></label>
+		<input type="text" id="cap_name" name="cap_name" value="{{ info.cap_name }}" required>
+		<label for="fiscal_year">Fiscal year <span class="muted">(numbers only)</span></label>
+		<input type="text" id="fiscal_year" name="fiscal_year" value="{{ fiscal_year }}" pattern="\s*(?:[Ff][Yy])?\s*\d{4}\s*" required>
+		<p>
+			<button type="submit" name="action" value="import">Import</button>
+			<button type="submit" name="action" value="cancel" class="secondary" formnovalidate>Cancel</button>
+		</p>
+	</form>
+</section>
+{% endblock %}
