@@ -1,0 +1,49 @@
+# TEMPORARY (branch claude/reference-build only): runs the real AKBV.ahk on
+# Windows for existing scenarios in sqlite/budget.db and commits the zipped
+# builds, so the Python port's output can be compared with it.
+name: AKBV reference build
+
+on:
+  push:
+    branches: [claude/reference-build]
+    paths: [ref_harness.ahk, .github/workflows/reference-build.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get AutoHotkey v2
+        run: |
+          Invoke-WebRequest "https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.19/AutoHotkey_2.0.19.zip" -OutFile ahk.zip
+          Expand-Archive ahk.zip -DestinationPath "$env:RUNNER_TEMP\ahk"
+
+      - name: Build scenarios
+        run: |
+          New-Item -ItemType Directory -Force ref | Out-Null
+          foreach ($id in @("20241202222232", "20241203195858")) {
+            $t = Get-Date
+            $p = Start-Process -FilePath "$env:RUNNER_TEMP\ahk\AutoHotkey64.exe" -ArgumentList "/ErrorStdOut", "ref_harness.ahk", $id -Wait -PassThru -NoNewWindow -RedirectStandardError "ref\$id.stderr.txt" -RedirectStandardOutput "ref\$id.stdout.txt"
+            "$id exit=$($p.ExitCode) seconds=$([int]((Get-Date) - $t).TotalSeconds)" | Tee-Object -Append ref\runs.txt
+            if (Test-Path builds\20990101000000) {
+              Remove-Item builds\20990101000000\plotly-latest.min.js -ErrorAction SilentlyContinue
+              Compress-Archive -Path builds\20990101000000\* -DestinationPath "ref\$id.zip"
+              Remove-Item -Recurse -Force builds\20990101000000
+            }
+          }
+          if (Test-Path harness_msgbox.log) { Copy-Item harness_msgbox.log ref\ }
+          Get-ChildItem ref
+
+      - name: Commit results
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ref
+          git commit -m "Reference builds from AKBV.ahk"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
