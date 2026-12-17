@@ -30,13 +30,29 @@ def connect(db_path=None):
     return conn
 
 
+@lru_cache(maxsize=None)
+def real_to_text(value):
+    """A REAL as text, the way the sqlite3.dll AKBV ships with (3.42) does it:
+    printf("%!.15g"), so 90984.6 stays "90984.6" and 94806 becomes "94806.0".
+    Newer SQLite versions print up to 17 digits (90984.599999999991)."""
+    if value != value or value in (float("inf"), float("-inf")):
+        return _special_real_text(value)
+    text = f"{value:.15g}"
+    mantissa, e, exponent = text.partition("e")
+    if "." not in mantissa:
+        mantissa += ".0"
+    return mantissa + e + exponent
+
+
+def _special_real_text(value):
+    if value != value:
+        return ""  # NaN is stored as NULL by SQLite
+    return "Inf" if value > 0 else "-Inf"
+
+
 class Database:
     def __init__(self, db_path=None):
         self.conn = connect(db_path)
-
-        @lru_cache(maxsize=None)
-        def real_to_text(value):
-            return self.conn.execute("SELECT CAST(? AS TEXT)", (value,)).fetchone()[0]
 
         self._real_to_text = real_to_text
 
