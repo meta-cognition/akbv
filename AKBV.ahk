@@ -487,17 +487,24 @@ split_project_pdf(pdf_path, scenario_id, check_272_path := "")
 {
 	out_dir 	:= project_files_directory(scenario_id)
 	log_path 	:= out_dir "\split.log"
+	exe 		:= A_ScriptDir "\tools\split_projects.exe"
 	script 		:= A_ScriptDir "\tools\split_projects.py"
 	check_arg 	:= (check_272_path != "") ? ' --check-272 "' check_272_path '"' : ""
 	pip_hint 	:= "py -3 -m pip install -r tools\requirements.txt"
 
+	; use the prebuilt exe (built by github, no python needed), else python.
+	if FileExist(exe)
+		runners := ['"' exe '"']
+	else
+		runners := ['py -3 "' script '"', 'python "' script '"']
+
 	DirCreate(out_dir)
 	ToolTip("Splitting project PDF...")
 	exit_code := 9009
-	for python_cmd in ["py -3", "python"]
+	for runner in runners
 	{
 		; 9009 = command not found, so try the next way of starting python.
-		cmd := A_ComSpec ' /c "' python_cmd ' "' script '" "' pdf_path '" "' out_dir '"' check_arg ' > "' log_path '" 2>&1"'
+		cmd := A_ComSpec ' /c "' runner ' "' pdf_path '" "' out_dir '"' check_arg ' > "' log_path '" 2>&1"'
 		exit_code := RunWait(cmd, A_ScriptDir, "Hide")
 		if (exit_code != 9009)
 			break
@@ -507,12 +514,12 @@ split_project_pdf(pdf_path, scenario_id, check_272_path := "")
 
 	if (exit_code = 9009)
 	{
-		MsgBox("Python was not found, so the project PDF was not split.`n`nInstall Python 3, then run:`n" pip_hint, "Project PDFs", 48)
+		MsgBox("tools\split_projects.exe is missing and Python was not found, so the project PDF was not split.`n`nGet the latest tools\split_projects.exe from GitHub, or install Python 3 and run:`n" pip_hint, "Project PDFs", 48)
 		return false
 	}
 	if !FileExist(out_dir "\*.pdf")
 	{
-		MsgBox("The project PDF could not be split:`n`n" log_text "`nIf pypdf is missing, run:`n" pip_hint, "Project PDFs", 16)
+		MsgBox("The project PDF could not be split:`n`n" log_text (FileExist(exe) ? "" : "`nIf pypdf is missing, run:`n" pip_hint), "Project PDFs", 16)
 		return false
 	}
 	; exit code 1 = files written, but with warnings in the log.

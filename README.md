@@ -13,11 +13,10 @@ Capital department pages link each appropriation and allocation to its project s
 Every build of that scenario copies those PDFs into its `omb_files` folder. Building a scenario that has no
 project PDFs offers to select one then, so older imports can be filled in.
 
-This needs Python 3 and pypdf on the machine running AKBV:
-
-```
-py -3 -m pip install -r tools\requirements.txt
-```
+AKBV uses `tools\split_projects.exe`, so the PC running it does not need Python. GitHub builds that exe
+from `tools/split_projects.py` (see `.github/workflows/build-splitter.yml`) whenever the script changes,
+tests it on the FY2025 project PDF, and commits it back to the branch. Pull to get the latest exe.
+If the exe is missing, AKBV falls back to Python 3 with pypdf (`py -3 -m pip install -r tools\requirements.txt`).
 
 **By hand:** `tools/split_projects.py` splits the ABS project summary PDF (one `Reference No:` header per page)
 into one `<refnum>.pdf` per project, keeping multi-page projects together. It replaces the A-PDF Content Splitter
