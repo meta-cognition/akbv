@@ -83,6 +83,7 @@ start()
 	DirCreate(legfin_directory)
 	DirCreate(omb_directory)
 	copy_project_files()
+	refresh_fund_sheets := ask_refresh_fund_sheets()
 
 	InitializeDepartments()
 	Initialize_Categories()
@@ -381,7 +382,6 @@ set_misc_variables()
 	this_build_uid 				:= uid    							; a unique timestamp for each build, embeded/fingerprinted in the html file as well.
 	; MANUALLY CHANGE THIS
 	save_csv_files 				:= false     						; set to true for troubleshooting, set to false for speed.
-	refresh_fund_sheets 		:= true 							; true = download fund sheets from legfin each build, false = use legfin\cache (faster, offline).
 	; SET UP DIRECTORY FOR THIS BUILD
 	build_directory 			:= A_ScriptDir "\builds\" this_build_uid 
 	csv_directory 				:= build_directory "\csv_files"
@@ -553,8 +553,28 @@ copy_project_files()
 ; fund nodes link to legfin_files\<fund code>.pdf. after the pages are built,
 ; each linked fund's Fund Source Report is downloaded from Legislative Finance
 ; into the build's legfin_files folder. every download is also kept in
-; legfin\cache, which is used when a download fails or refresh_fund_sheets is false.
+; legfin\cache. at the start of each build you're asked whether to download
+; fresh sheets or use legfin\cache, which is also used when a download fails.
 ; (legfin\get_fund_sheets.ahk still downloads every fund sheet in one go.)
+;=======================================================================|
+ask_refresh_fund_sheets()
+{
+	cache_dir 	:= A_ScriptDir "\legfin\cache"
+	newest 		:= ""
+	count 		:= 0
+	Loop Files cache_dir "\*.pdf"
+	{
+		count++
+		if (A_LoopFileTimeModified > newest)
+			newest := A_LoopFileTimeModified
+	}
+	if count
+		saved := "Saved fund sheets: " count ", last downloaded " FormatTime(newest, "yyyy-MM-dd") "."
+	else
+		saved := "There are no saved fund sheets yet, so if you choose No, fund links will not open."
+	answer := MsgBox("Download the latest fund sheets from Legislative Finance for this build?`n`nThis takes a few minutes, at the end of the build. No uses the saved copies instead.`n`n" saved, "Fund sheets", "YesNo Icon?")
+	return (answer = "Yes")
+}
 ;=======================================================================|
 get_fund_sheets()
 {
