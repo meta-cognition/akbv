@@ -1,0 +1,49 @@
+# Builds tools/split_projects.exe from tools/split_projects.py, so AKBV can
+# split capital project PDFs on a PC without Python installed.
+# Runs when the script changes (or by hand from the Actions tab), tests the
+# exe on the FY2025 project PDF, and commits it back to the same branch.
+name: Build split_projects.exe
+
+on:
+  push:
+    paths:
+      - tools/split_projects.py
+      - tools/requirements.txt
+      - .github/workflows/build-splitter.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: python -m pip install -r tools/requirements.txt pyinstaller
+
+      - name: Build exe
+        run: pyinstaller --onefile --name split_projects --distpath tools --workpath "$env:RUNNER_TEMP\build" --specpath "$env:RUNNER_TEMP" tools/split_projects.py
+
+      - name: Test exe on FY2025
+        run: |
+          tools\split_projects.exe "abs exports\FY2025\Project Summaries.pdf" "$env:RUNNER_TEMP\out" --check-272 "abs exports\FY2025\FY2025 Final Enacted - scenario 5734 - report 272.txt"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $count = (Get-ChildItem "$env:RUNNER_TEMP\out\*.pdf").Count
+          if ($count -ne 360) { Write-Error "expected 360 PDFs, got $count"; exit 1 }
+
+      - name: Commit exe
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tools/split_projects.exe
+          if git diff --cached --quiet; then echo "exe unchanged"; exit 0; fi
+          git commit -m "Build tools/split_projects.exe"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
