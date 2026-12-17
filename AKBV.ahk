@@ -36,13 +36,13 @@ sankey_object
 To Do: 
 
 [] add view names.
-[] links for project files. 
 [] automatic color iteration with pallette.
 [] document fund exports from abs.
 [] make select new files a button on gui, not automatic ask.
 [] make node_color function aware of fund_group color mismatch with line_type of expenditure, position.
 [] add dump_sql to all db error traps.
 
+[x] links for project files. 2026.12.17
 [x] verify amounts. 2023.07.08
 [x] remove sum_appropriations logic from build nodes 2023.07.08
 [x] remove 1328 export 2023.07.08
@@ -81,40 +81,13 @@ start()
 	DirCreate(csv_directory)
 	DirCreate(legfin_directory)
 	DirCreate(omb_directory)
+	copy_project_files()
 
 	InitializeDepartments()
 	Initialize_Categories()
 	initialize_fund_translation()
 	do_operating()
 	do_capital()
-	/*
-	if MsgBox("Do you want to select a directory to copy OMB files?", "Question", 4) = "Yes"
-		{
-			SourceDir := ""
-			FileSelect("D", A_ScriptDir, "Select the directory containing OMB files:")
-			if SourceDir
-			{
-				; Ensure the destination directory exists
-				if !FileExist(DestDir)
-					FileCreateDir(DestDir)
-		
-				for File in FileGetFiles(SourceDir "\*.OMB")
-				{
-					FileCopy(File, omb_directory "\" File, true) ; Overwrite if exists
-				}
-		
-				MsgBox("All OMB files have been copied to: " . DestDir, "Info")
-			}
-			else
-			{
-				MsgBox("No directory selected. Operation canceled.", "Warning")
-			}
-		}
-		else
-		{
-			MsgBox("Operation canceled.", "Info")
-		}
-	*/
 	Run('explore "' build_directory '"')
 	WinWait(this_build_uid, , 60)
 	WinMove(A_ScreenWidth/2 - 500*(A_ScreenDPI/96), 150*(A_ScreenDPI/96), 1000*(A_ScreenDPI/96), 600*(A_ScreenDPI/96), this_build_uid)
@@ -492,8 +465,78 @@ import_files_to_database()
 
 	cmd := A_ComSpec ' /c ""sqlite3.exe" "budget.db" <"' uid '.base""'
 	RunWait(cmd, A_WorkingDir "\sqlite")
-	
+
+	if (project_pdf_path != "")
+		split_project_pdf(project_pdf_path, uid, file_272_path)
+
 	select_scenario()
+}
+;=======================================================================|
+; PROJECT PDFS
+; the capital project summaries pdf is split once per import into
+; project_files\<DATECREATED>\<refnum>.pdf by tools\split_projects.py,
+; then copied into each build's omb_files folder, where the capital
+; appropriation and allocation nodes link to (@@@OMBSOURCE@@@/<refnum>.pdf).
+;=======================================================================|
+project_files_directory(scenario_id)
+{
+	return A_ScriptDir "\project_files\" scenario_id
+}
+;=======================================================================|
+split_project_pdf(pdf_path, scenario_id, check_272_path := "")
+{
+	out_dir 	:= project_files_directory(scenario_id)
+	log_path 	:= out_dir "\split.log"
+	script 		:= A_ScriptDir "\tools\split_projects.py"
+	check_arg 	:= (check_272_path != "") ? ' --check-272 "' check_272_path '"' : ""
+	pip_hint 	:= "py -3 -m pip install -r tools\requirements.txt"
+
+	DirCreate(out_dir)
+	ToolTip("Splitting project PDF...")
+	exit_code := 9009
+	for python_cmd in ["py -3", "python"]
+	{
+		; 9009 = command not found, so try the next way of starting python.
+		cmd := A_ComSpec ' /c "' python_cmd ' "' script '" "' pdf_path '" "' out_dir '"' check_arg ' > "' log_path '" 2>&1"'
+		exit_code := RunWait(cmd, A_ScriptDir, "Hide")
+		if (exit_code != 9009)
+			break
+	}
+	ToolTip()
+	log_text := FileExist(log_path) ? FileRead(log_path) : ""
+
+	if (exit_code = 9009)
+	{
+		MsgBox("Python was not found, so the project PDF was not split.`n`nInstall Python 3, then run:`n" pip_hint, "Project PDFs", 48)
+		return false
+	}
+	if !FileExist(out_dir "\*.pdf")
+	{
+		MsgBox("The project PDF could not be split:`n`n" log_text "`nIf pypdf is missing, run:`n" pip_hint, "Project PDFs", 16)
+		return false
+	}
+	; exit code 1 = files written, but with warnings in the log.
+	MsgBox(log_text, (exit_code = 0) ? "Project PDFs" : "Project PDFs - check warnings", (exit_code = 0) ? 64 : 48)
+	return true
+}
+;=======================================================================|
+copy_project_files()
+{
+	global
+	local source := project_files_directory(fetch_id)
+	local pdf := ""
+
+	if !FileExist(source "\*.pdf")
+	{
+		if (MsgBox("No project PDFs are stored for this scenario, so capital project links will not open.`n`nSelect the Capital Project Summaries PDF now?", "Project PDFs", "YesNo") = "Yes")
+		{
+			pdf := FileSelect( , A_ScriptDir "\abs exports\", "Capital Project Summaries PDF", '*.pdf')
+			if (pdf != "")
+				split_project_pdf(pdf, fetch_id)
+		}
+	}
+	if FileExist(source "\*.pdf")
+		FileCopy(source "\*.pdf", omb_directory, true)
 }
 ;=======================================================================|
 translate_color_column(column)
@@ -913,7 +956,11 @@ select_new_files(dummy_1, dummy_2)
 		SplitPath(file_1512_path,,&new_starting_directory)
 		file_272_path := FileSelect( , new_starting_directory, "From ABS Export Project Information (Appropriations with Allocations) (272)",'*.txt')       ;*[sankey_builder]
 		if (file_272_path = "")
-			select_scenario()	
+			select_scenario()
+
+		; optional: the capital project summaries pdf, split into one pdf per project after import.
+		SplitPath(file_272_path,,&new_starting_directory)
+		project_pdf_path := FileSelect( , new_starting_directory, "Optional: Capital Project Summaries PDF (Cancel to skip)",'*.pdf')
 
 		op_sceanrio := ""
 		cap_scenario := ""
