@@ -5,7 +5,7 @@ name: AKBV reference build
 
 on:
   push:
-    branches: [claude/reference-build]
+    branches: [claude/reference-build-diag]
     paths: [ref_harness.ahk, .github/workflows/reference-build.yml]
 
 permissions:
@@ -14,7 +14,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    timeout-minutes: 150
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -23,21 +23,25 @@ jobs:
           Invoke-WebRequest "https://github.com/AutoHotkey/AutoHotkey/releases/download/v2.0.19/AutoHotkey_2.0.19.zip" -OutFile ahk.zip
           Expand-Archive ahk.zip -DestinationPath "$env:RUNNER_TEMP\ahk"
 
-      - name: Build scenarios
+      - name: Build one scenario for 20 minutes
         run: |
           New-Item -ItemType Directory -Force ref | Out-Null
-          foreach ($id in @("20241202222232", "20241203195858")) {
-            $t = Get-Date
-            $p = Start-Process -FilePath "$env:RUNNER_TEMP\ahk\AutoHotkey64.exe" -ArgumentList "/ErrorStdOut", "ref_harness.ahk", $id -Wait -PassThru -NoNewWindow -RedirectStandardError "ref\$id.stderr.txt" -RedirectStandardOutput "ref\$id.stdout.txt"
-            "$id exit=$($p.ExitCode) seconds=$([int]((Get-Date) - $t).TotalSeconds)" | Tee-Object -Append ref\runs.txt
-            if (Test-Path builds\20990101000000) {
-              Remove-Item builds\20990101000000\plotly-latest.min.js -ErrorAction SilentlyContinue
-              Compress-Archive -Path builds\20990101000000\* -DestinationPath "ref\$id.zip"
-              Remove-Item -Recurse -Force builds\20990101000000
-            }
+          $id = "20241202222232"
+          $t = Get-Date
+          $p = Start-Process -FilePath "$env:RUNNER_TEMP\ahk\AutoHotkey64.exe" -ArgumentList "/ErrorStdOut", "ref_harness.ahk", $id -PassThru -NoNewWindow -RedirectStandardError "ref\diag.stderr.txt" -RedirectStandardOutput "ref\diag.stdout.txt"
+          $done = $p.WaitForExit(1200000)
+          if (-not $done) { Stop-Process -Id $p.Id -Force; "TIMED OUT after 20 min" | Tee-Object -Append ref\diag.txt }
+          else { "exit=$($p.ExitCode) seconds=$([int]((Get-Date) - $t).TotalSeconds)" | Tee-Object -Append ref\diag.txt }
+          $html = @(Get-ChildItem -Recurse builds\20990101000000 -Filter *.html -ErrorAction SilentlyContinue)
+          "html files: $($html.Count)" | Tee-Object -Append ref\diag.txt
+          $html | Sort-Object LastWriteTime | Select-Object -Last 5 | ForEach-Object { "$($_.LastWriteTime.ToString('HH:mm:ss')) $($_.FullName)" } | Tee-Object -Append ref\diag.txt
+          $html | Sort-Object LastWriteTime | Select-Object -First 3 | ForEach-Object { "$($_.LastWriteTime.ToString('HH:mm:ss')) $($_.FullName)" } | Tee-Object -Append ref\diag.txt
+          Get-Process | Where-Object { $_.MainWindowTitle } | ForEach-Object { "window: $($_.ProcessName) - $($_.MainWindowTitle)" } | Tee-Object -Append ref\diag.txt
+          if (Test-Path harness_msgbox.log) { Copy-Item harness_msgbox.log ref\diag_msgbox.log }
+          if (Test-Path builds\20990101000000) {
+            Remove-Item builds\20990101000000\plotly-latest.min.js -ErrorAction SilentlyContinue
+            Compress-Archive -Path builds\20990101000000\* -DestinationPath "ref\diag_partial.zip"
           }
-          if (Test-Path harness_msgbox.log) { Copy-Item harness_msgbox.log ref\ }
-          Get-ChildItem ref
 
       - name: Commit results
         shell: bash
@@ -45,5 +49,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add ref
-          git commit -m "Reference builds from AKBV.ahk"
+          git commit -m "Diagnostic reference build"
           git push origin "HEAD:${GITHUB_REF_NAME}"
