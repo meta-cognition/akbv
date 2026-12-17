@@ -28,3 +28,13 @@ py -3 tools\split_projects.py "abs exports\FY2025\Project Summaries.pdf" "projec
 ```
 
 `--check-272` reports any project in the 272 export without a PDF (or the reverse); `--dry-run` reports without writing files.
+
+## Fund sheets
+
+Fund nodes link to that fund's Fund Source Report from Legislative Finance (`legfin_files/<fund code>.pdf` in the build).
+After the pages are built, AKBV downloads the sheet for every fund the build links to (about 130 for a full build,
+a few minutes) into the build's `legfin_files` folder, and keeps a copy in `legfin/cache`.
+
+- If a download fails (offline, site down), the copy in `legfin/cache` is used and AKBV says so.
+- Set `refresh_fund_sheets := false` in `set_misc_variables()` to skip downloading and use `legfin/cache` (faster).
+- `legfin/get_fund_sheets.ahk` still downloads every fund sheet at once.

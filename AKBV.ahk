@@ -75,6 +75,7 @@ start()
 {
 	global
 	set_misc_variables()
+	needed_fund_codes := Map()	; filled by build_links with every fund code a page links to
 	DirCreate(build_directory)
 	
 	FileCopy(A_ScriptDir "\resources\js\plotly\plotly-latest.min.js", build_directory "\plotly-latest.min.js")
@@ -88,6 +89,7 @@ start()
 	initialize_fund_translation()
 	do_operating()
 	do_capital()
+	get_fund_sheets()
 	Run('explore "' build_directory '"')
 	WinWait(this_build_uid, , 60)
 	WinMove(A_ScreenWidth/2 - 500*(A_ScreenDPI/96), 150*(A_ScreenDPI/96), 1000*(A_ScreenDPI/96), 600*(A_ScreenDPI/96), this_build_uid)
@@ -379,6 +381,7 @@ set_misc_variables()
 	this_build_uid 				:= uid    							; a unique timestamp for each build, embeded/fingerprinted in the html file as well.
 	; MANUALLY CHANGE THIS
 	save_csv_files 				:= false     						; set to true for troubleshooting, set to false for speed.
+	refresh_fund_sheets 		:= true 							; true = download fund sheets from legfin each build, false = use legfin\cache (faster, offline).
 	; SET UP DIRECTORY FOR THIS BUILD
 	build_directory 			:= A_ScriptDir "\builds\" this_build_uid 
 	csv_directory 				:= build_directory "\csv_files"
@@ -544,6 +547,81 @@ copy_project_files()
 	}
 	if FileExist(source "\*.pdf")
 		FileCopy(source "\*.pdf", omb_directory, true)
+}
+;=======================================================================|
+; FUND SHEETS
+; fund nodes link to legfin_files\<fund code>.pdf. after the pages are built,
+; each linked fund's Fund Source Report is downloaded from Legislative Finance
+; into the build's legfin_files folder. every download is also kept in
+; legfin\cache, which is used when a download fails or refresh_fund_sheets is false.
+; (legfin\get_fund_sheets.ahk still downloads every fund sheet in one go.)
+;=======================================================================|
+get_fund_sheets()
+{
+	global
+	local cache_dir 	:= A_ScriptDir "\legfin\cache"
+	local url_base 		:= "https://www.legfin.akleg.gov/ReportsPHP/SelectReport.php?&ReportAbbrev=FUNDSOURCE&LimitFundCodes="
+	local failed 		:= []
+	local used_cache 	:= 0
+	local done 			:= 0
+	local msg 			:= ""
+	local fund_code, target, cached
+
+	DirCreate(cache_dir)
+	for fund_code in needed_fund_codes
+	{
+		done++
+		target 	:= legfin_directory "\" fund_code ".pdf"
+		cached 	:= cache_dir "\" fund_code ".pdf"
+		ToolTip("Fund sheets: " fund_code " (" done " of " needed_fund_codes.Count ")")
+		if (refresh_fund_sheets)
+		{
+			try
+			{
+				Download(url_base fund_code, target)
+				if !is_pdf_file(target)
+					throw Error("not a pdf")
+				FileCopy(target, cached, true)
+				Sleep(300) ; go easy on the legfin server.
+				continue
+			}
+			catch
+			{
+				try FileDelete(target)
+			}
+		}
+		if FileExist(cached)
+		{
+			FileCopy(cached, target, true)
+			used_cache += refresh_fund_sheets ? 1 : 0
+		}
+		else
+			failed.Push(fund_code)
+	}
+	ToolTip()
+
+	if (failed.Length || used_cache)
+	{
+		if used_cache
+			msg .= used_cache " fund sheet(s) could not be downloaded, so the copy in legfin\cache was used.`n`n"
+		if failed.Length
+		{
+			msg .= "No fund sheet for these funds, so their links will not open:`n"
+			for fund_code in failed
+				msg .= fund_code (A_Index < failed.Length ? ", " : "")
+		}
+		MsgBox(msg, "Fund sheets", 48)
+	}
+}
+;=======================================================================|
+is_pdf_file(path)
+{
+	if !FileExist(path)
+		return false
+	f := FileOpen(path, "r", "CP0")
+	head := f.Read(4)
+	f.Close()
+	return (head = "%PDF")
 }
 ;=======================================================================|
 translate_color_column(column)
@@ -1181,6 +1259,7 @@ build_links( source_column, target_column, grouping_column, value_column, color_
 					{
 						;this_identifier_text := "https://www.legfin.akleg.gov/ReportsPHP/SelectReport.php?&ReportAbbrev=FUNDSOURCE&LimitFundCodes=" this_fund_code
 						this_identifier_text := "@@@LEGFINSOURCE@@@/" this_fund_code ".pdf"
+						needed_fund_codes[this_fund_code] := true
 						if ( !HasHyperLinkVal(hyperlink_id, sankey_object.hyperlink_ids) )
 						{
 							sankey_object.hyperlink_ids.push( {id: hyperlink_id, link_identifier_text: this_identifier_text } )
