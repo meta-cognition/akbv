@@ -277,11 +277,17 @@
 	tapInfo.id = 'tap-info';
 	document.body.appendChild(tapInfo);
 	var tapShownAt = 0, tapX = 0, tapY = 0;
-	var touchScreen = window.matchMedia && window.matchMedia('(hover: none)').matches;
-	document.addEventListener('pointerdown', function(e){ tapX = e.clientX; tapY = e.clientY; }, true);
+	// Touch-only devices (iPad, phones) say so with (hover: none). A Windows touch screen laptop has
+	// a mouse or trackpad too, so it doesn't: there, look at what made each tap (finger, pen or mouse).
+	var touchOnly = window.matchMedia && window.matchMedia('(hover: none)').matches;
+	var tapByTouch = false;
+	document.addEventListener('pointerdown', function(e){
+		tapX = e.clientX; tapY = e.clientY;
+		tapByTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
+	}, true);
 	myPlot.on('plotly_click', function(data){
 		var point = data.points[0];
-		if (!touchScreen || point.source === undefined || point.target === undefined) return;	// only flows
+		if (!(touchOnly || tapByTouch) || point.source === undefined || point.target === undefined) return;	// only flows
 		tapInfo.innerHTML = point.label;
 		tapInfo.style.display = 'block';
 		var x = Math.min(tapX + 12, window.innerWidth - tapInfo.offsetWidth - 8);
