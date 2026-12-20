@@ -270,23 +270,20 @@
 			}
 		}
 	});
-	// Touch screens (iPad, phones) have no hover, and Plotly's hover box closes as soon as the
-	// finger lifts. So a tap on a flow shows the same text in a box that stays until the next tap.
+	// Touch screens have no hover, and Plotly's hover box closes as soon as the finger lifts (or on
+	// any click). So clicking or tapping a flow shows the same text in a box that stays until the next
+	// click or tap. This works for every click, not only finger taps: some Windows touch screens send a
+	// finger tap to the browser as a mouse click, so the page can't tell a tap from a click.
 	var tapInfo = document.createElement('div');
 	tapInfo.id = 'tap-info';
 	document.body.appendChild(tapInfo);
 	var tapShownAt = 0, tapX = 0, tapY = 0;
-	// Touch-only devices (iPad, phones) say so with (hover: none). A Windows touch screen laptop has
-	// a mouse or trackpad too, so it doesn't: there, look at what made each tap (finger, pen or mouse).
-	var touchOnly = window.matchMedia && window.matchMedia('(hover: none)').matches;
-	var tapByTouch = false;
 	document.addEventListener('pointerdown', function(e){
 		tapX = e.clientX; tapY = e.clientY;
-		tapByTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
 	}, true);
 	myPlot.on('plotly_click', function(data){
 		var point = data.points[0];
-		if (!(touchOnly || tapByTouch) || point.source === undefined || point.target === undefined) return;	// only flows
+		if (point.source === undefined || point.target === undefined) return;	// only flows
 		tapInfo.innerHTML = point.label;
 		tapInfo.style.display = 'block';
 		var x = Math.min(tapX + 12, window.innerWidth - tapInfo.offsetWidth - 8);
