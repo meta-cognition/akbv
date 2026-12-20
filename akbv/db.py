@@ -190,6 +190,30 @@ def read_scenario_info(file_1512, file_272):
     }
 
 
+def remove_scenario(date_created, db_path=None):
+    """Take a scenario back out of the database: its BUDGETS rows and its 1512 and 272 tables."""
+    date_created = str(date_created)
+    if not date_created.isdigit():
+        raise ValueError(f"Not a scenario id: {date_created}")
+    conn = sqlite3.connect(db_path or paths.DB_PATH, isolation_level=None)
+    try:
+        conn.execute("BEGIN")
+        tables = [name for (name,) in conn.execute(
+            "SELECT name FROM sqlite_master WHERE type='table' AND name LIKE ?", (date_created + "%",))
+            if name.startswith(date_created + "_")]
+        for name in tables:
+            conn.execute('DROP TABLE "' + name.replace('"', '""') + '"')
+        if conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='BUDGETS'").fetchone():
+            conn.execute('DELETE FROM "BUDGETS" WHERE DATECREATED = ?', (date_created,))
+        conn.execute("COMMIT")
+    except Exception:
+        conn.execute("ROLLBACK")
+        raise
+    finally:
+        conn.close()
+    return tables
+
+
 def import_scenario(date_created, file_1512, file_272, op_name, cap_name, fiscal_year, db_path=None):
     """import_files_to_database(): fill in sqlite/import.base and run it."""
     info = read_scenario_info(file_1512, file_272)

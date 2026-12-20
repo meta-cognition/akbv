@@ -9,7 +9,6 @@
 	<p>In ABS, run <strong>Export 1353</strong> (Fund Code Listing) or <strong>Export 1211</strong> (Fund Codes).
 	Either one works. Choose the exported .txt file here, and AKBV will save it and build.</p>
 	<form method="post" action="/scenarios/{{ date_created }}/build" enctype="multipart/form-data">
-		{% if refresh %}<input type="hidden" name="refresh_fund_sheets" value="on">{% endif %}
 		{{ file_picker("fund_list", "fundlist", "Choose Export 1353 or 1211 (fund list)", required=True) }}
 		<p>
 			<button type="submit">Save fund list and build</button>

@@ -9,19 +9,22 @@
 	<h2>Scenarios</h2>
 	{% if not scenarios %}<p class="muted">No scenarios yet. Import ABS files below.</p>{% else %}
 	<table>
-		<tr><th>FY</th><th>Operating (1512)</th><th>Capital (272)</th><th>Project PDFs</th><th>Imported</th><th></th></tr>
+		<tr><th>FY</th><th>Operating (1512)</th><th>Capital (272)</th><th>Project PDFs</th><th>Fund sheets</th><th>Imported</th><th></th></tr>
 		{% for s in scenarios %}
 		<tr>
 			<td class="num">{{ s.fiscal_year }}</td>
 			<td>{{ s.operating.alias if s.operating }} <span class="muted">({{ s.operating.scenario if s.operating }})</span></td>
 			<td>{{ s.capital.alias if s.capital }} <span class="muted">({{ s.capital.scenario if s.capital }})</span></td>
 			<td class="num">{{ s.project_pdfs or "none" }}</td>
+			<td>{% if s.fund_sheets %}{{ s.fund_sheets }} <span class="muted" style="white-space:nowrap">pulled {{ s.fund_sheets_pulled }}</span>{% else %}<span class="muted">none</span>{% endif %}</td>
 			<td class="muted" style="white-space:nowrap">{{ s.date_created | when }}</td>
 			<td class="actions">
 				<form method="post" action="/scenarios/{{ s.date_created }}/build">
 					<button type="submit">Build</button>
-					<input type="checkbox" name="refresh_fund_sheets" id="r{{ s.date_created }}" {% if not saved_sheets %}checked{% endif %}>
-					<label class="inline" for="r{{ s.date_created }}">Download latest fund sheets</label>
+				</form>
+				<form method="post" action="/scenarios/{{ s.date_created }}/fund-sheets" class="inline-form"
+					onsubmit="return confirm('Download this scenario\'s fund sheets again and replace the saved ones? Builds you already made keep theirs.')">
+					<button type="submit" class="secondary">Refresh fund sheets</button>
 				</form>
 				<details>
 					<summary>{{ "Replace" if s.project_pdfs else "Add" }} project PDF</summary>
@@ -35,9 +38,8 @@
 		{% endfor %}
 	</table>
 	<p class="muted">
-		Fund sheets: {% if saved_sheets %}{{ saved_sheets }} saved, last downloaded {{ newest_sheets }}.
-		Leave the box unticked to use the saved copies (faster, works offline); tick it to download the latest (a few minutes).
-		{% else %}none saved yet, so the first build should download them.{% endif %}
+		Fund sheets are downloaded when a scenario is imported and kept with it, so every build of it uses the same ones.
+		<strong>Refresh fund sheets</strong> downloads them again.
 	</p>
 	{% endif %}
 </section>

@@ -39,19 +39,17 @@ class BuildCancelled(Exception):
 
 
 class Builder:
-    def __init__(self, date_created, uid, refresh_fund_sheets=False, progress=None, db=None,
-                 builds_dir=None, project_files_dir=None, legfin_cache_dir=None, fund_sheet_fetcher=None,
+    def __init__(self, date_created, uid, progress=None, db=None,
+                 builds_dir=None, project_files_dir=None, legfin_cache_dir=None,
                  fund_list_path=None):
         self.db = db or Database()
         self.date_created = date_created
         self.uid = uid
-        self.refresh_fund_sheets = refresh_fund_sheets
         self.progress = progress or (lambda message: None)
         self.messages = []           # what AKBV.ahk would have shown in message boxes
         self.builds_dir = Path(builds_dir or paths.BUILDS)
         self.project_files_dir = Path(project_files_dir or paths.PROJECT_FILES)
         self.legfin_cache_dir = Path(legfin_cache_dir or paths.LEGFIN_CACHE)
-        self.fund_sheet_fetcher = fund_sheet_fetcher
         # ABS fund list: types and names of funds newer than AKBV.ahk's built-in lists
         self.fund_list = fund_list.load(fund_list_path)
         self._operating_fund_names = None
@@ -134,17 +132,16 @@ class Builder:
     # ------------------------------------------------------------- fund sheets
 
     def get_fund_sheets(self):
+        """Copy the scenario's saved fund sheets (pulled when it was imported) into the build."""
         from . import fund_sheets
         if not self.needed_fund_codes:
             return
-        result = fund_sheets.collect(sorted(self.needed_fund_codes), self.legfin_directory, self.legfin_cache_dir,
-                                     refresh=self.refresh_fund_sheets, progress=self.progress,
-                                     fetch=self.fund_sheet_fetcher)
-        if result["used_cache"]:
-            self.message(f"{len(result['used_cache'])} fund sheet(s) could not be downloaded, "
-                         "so the copy in legfin\\cache was used.")
-        if result["failed"]:
-            self.message("No fund sheet for these funds, so their links will not open: " + ", ".join(result["failed"]))
+        saved_dir = fund_sheets.scenario_dir(self.date_created, self.legfin_cache_dir)
+        missing = fund_sheets.copy_saved(sorted(self.needed_fund_codes), saved_dir, self.legfin_directory)
+        self.progress(f"Fund sheets: {len(self.needed_fund_codes) - len(missing)} copied from this scenario's saved sheets.")
+        if missing:
+            self.message("This scenario has no saved fund sheet for these funds, so their links will not open: "
+                         + ", ".join(missing) + ". Click Refresh fund sheets for it on the home page, then build again.")
 
     # ----------------------------------------------------------------- sql bits
 
