@@ -116,14 +116,14 @@ def home():
         database.close()
     for s in scenarios:
         s["project_pdfs"] = project_pdfs.count(s["date_created"])
-    saved, newest = fund_sheets.cache_info(paths.LEGFIN_CACHE)
+        count, pulled = fund_sheets.saved_info(fund_sheets.scenario_dir(s["date_created"]))
+        s["fund_sheets"] = count
+        s["fund_sheets_pulled"] = pulled.strftime("%Y-%m-%d") if pulled else None
     running = [j for j in JOBS.values() if j.status == "running"]
     fund_count, fund_list_saved = fund_list.info()
     return render_template("home.html", scenarios=scenarios, builds=list_builds()[:30],
                            fund_count=fund_count,
                            fund_list_saved=fund_list_saved.strftime("%Y-%m-%d") if fund_list_saved else None,
-                           saved_sheets=saved,
-                           newest_sheets=datetime.fromtimestamp(newest).strftime("%Y-%m-%d") if newest else None,
                            running=running)
 
 
@@ -144,17 +144,86 @@ def build_file(subpath):
     return send_from_directory(paths.BUILDS, subpath)
 
 
+# ---------------------------------------------------------------- fund sheets
+
+def scenario_name(scenario):
+    return f"{scenario['operating']['alias']} / {scenario['capital']['alias']} (FY{scenario['fiscal_year']})"
+
+
+def pull_fund_sheets(job, database, date_created, name):
+    """Download every fund sheet the scenario links to into its own saved folder (all or nothing)."""
+    codes = sorted(fund_list.scenario_funds(database, date_created))
+    job.log(f"Downloading {len(codes)} fund sheets from Legislative Finance (a few minutes)...")
+    fund_sheets.download_all(codes, fund_sheets.scenario_dir(date_created), name, date_created, progress=job.log)
+    job.log(f"Saved {len(codes)} fund sheets in legfin\\cache\\{date_created}.")
+
+
+@app.post("/scenarios/<date_created>/fund-sheets")
+def refresh_fund_sheets(date_created):
+    database = dbmod.Database()
+    try:
+        scenario = database.scenario(date_created)
+    finally:
+        database.close()
+    if not scenario:
+        abort(404)
+    name = scenario_name(scenario)
+
+    def work(job):
+        database = dbmod.Database()
+        try:
+            pull_fund_sheets(job, database, date_created, name)
+        except fund_sheets.DownloadError as error:
+            raise RuntimeError(f"{error} The saved fund sheets were kept as they were.")
+        finally:
+            database.close()
+        job.notes = ["Build the scenario again to use the new fund sheets. Earlier builds keep theirs."]
+        job.links = [{"href": "/", "text": "Back to scenarios"}]
+
+    job = start_job(f"Refresh fund sheets: {name}", work)
+    return redirect(url_for("job_page", job_id=job.id)) if job else busy_redirect()
+
+
+def seed_fund_sheets_from_builds():
+    """Scenarios imported before fund sheets were kept per scenario: give each the sheets of its
+    first build, so later builds keep using the sheets pulled back then."""
+    database = dbmod.Database()
+    try:
+        scenarios = database.scenarios()
+    finally:
+        database.close()
+    builds = sorted(f for f in paths.BUILDS.iterdir() if f.is_dir()) if paths.BUILDS.is_dir() else []
+    for s in scenarios:
+        if "operating" not in s or "capital" not in s:
+            continue
+        date_created, name = s["date_created"], scenario_name(s)
+        saved_dir = fund_sheets.scenario_dir(date_created)
+        if saved_dir.exists():
+            continue
+        for folder in builds:   # oldest first: build folders are named by the time they were built
+            marker, title = folder / "akbv-scenario.txt", folder / "akbv-build.txt"
+            if marker.exists():
+                mine = marker.read_text(encoding="utf-8").strip() == date_created
+            else:
+                mine = (folder.name >= date_created and title.exists()
+                        and title.read_text(encoding="utf-8").strip() == name)
+            if mine:
+                copied = fund_sheets.seed_from_build(saved_dir, folder, name, date_created)
+                if copied:
+                    print(f"Fund sheets for {name}: {copied} copied from its first build, {folder.name}.")
+                    break
+
+
 # ---------------------------------------------------------------------- build
 
 @app.post("/scenarios/<date_created>/build")
 def build(date_created):
-    refresh = request.form.get("refresh_fund_sheets") == "on"
     database = dbmod.Database()
     try:
         scenario = database.scenario(date_created)
         if not scenario:
             abort(404)
-        name = f"{scenario['operating']['alias']} / {scenario['capital']['alias']} (FY{scenario['fiscal_year']})"
+        name = scenario_name(scenario)
         error = None
         upload = request.files.get("fund_list")
         if upload and upload.filename:
@@ -170,18 +239,18 @@ def build(date_created):
     if unknown:
         # Ask for a newer ABS fund list before building, so no page says "(e:Unknown)".
         return render_template("fund_list_needed.html", date_created=date_created, name=name, funds=unknown,
-                               refresh=refresh, error=error)
+                               error=error)
 
     def work(job):
         uid = now_uid()
         job.log(f"Build {uid} for {name}")
-        job.log("Fund sheets: " + ("downloading the latest" if refresh else "using saved copies"))
-        builder = Builder(date_created, uid, refresh_fund_sheets=refresh, progress=job.log)
+        builder = Builder(date_created, uid, progress=job.log)
         try:
             folder = builder.run()
         finally:
             builder.db.close()
         (folder / "akbv-build.txt").write_text(name, encoding="utf-8")
+        (folder / "akbv-scenario.txt").write_text(date_created, encoding="utf-8")
         job.notes = builder.messages
         job.links = [{"href": url_for_build(uid, "index.html"), "text": "Operating budget"},
                      {"href": url_for_build(uid, "index-capital.html"), "text": "Capital budget"}]
@@ -268,6 +337,18 @@ def import_confirm(token):
         job.log(f"Importing into the database as {date_created}...")
         info = dbmod.import_scenario(date_created, file_1512, file_272, op_name, cap_name, fiscal_year)
         job.log(f"Imported operating scenario {info['op_scenario']} and capital scenario {info['cap_scenario']}.")
+        database = dbmod.Database()
+        try:
+            name = scenario_name(database.scenario(date_created))
+            pull_fund_sheets(job, database, date_created, name)
+        except Exception as error:
+            database.close()
+            dbmod.remove_scenario(date_created)
+            shutil.rmtree(fund_sheets.scenario_dir(date_created), ignore_errors=True)
+            shutil.rmtree(folder, ignore_errors=True)
+            raise RuntimeError(f"{error} The import stopped and the scenario was taken back out, "
+                               "so nothing changed. Import the files again when you're back online.")
+        database.close()
         if pdf:
             job.log("Splitting the capital project summaries PDF...")
             summary = project_pdfs.split(pdf, date_created, check_272=file_272)
@@ -316,6 +397,10 @@ def main(argv=None):
     parser.add_argument("--no-browser", action="store_true", help="don't open a browser window")
     args = parser.parse_args(argv)
     url = f"http://127.0.0.1:{args.port}/"
+    try:
+        seed_fund_sheets_from_builds()
+    except Exception as error:   # never stop the app from starting
+        print(f"Could not copy fund sheets from earlier builds: {error}")
     if not args.no_browser:
         threading.Timer(1.0, lambda: webbrowser.open(url)).start()
     print(f"AKBV is running at {url}  (close this window to stop it)")

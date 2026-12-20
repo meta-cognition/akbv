@@ -22,11 +22,10 @@ py -3 -m akbv
 Your browser opens http://127.0.0.1:8765. The page is only reachable from your own computer. Close the
 command window to stop it.
 
-- **Scenarios:** click **Build** to build one. Tick **Download latest fund sheets** to refresh them from
-  Legislative Finance (a few minutes); leave it unticked to use the saved copies. Progress shows while it builds,
-  then links open the operating and capital menus.
+- **Scenarios:** click **Build** to build one. Progress shows while it builds, then links open the operating and
+  capital menus. **Refresh fund sheets** downloads the scenario's fund sheets again (see Fund sheets below).
 - **Import ABS files:** choose the 1512 and 272 exports and, optionally, the Capital Project Summaries PDF.
-  You can check the budget names and fiscal year before importing.
+  You can check the budget names and fiscal year before importing. The import also downloads the fund sheets.
 - **Add project PDF:** split a project summaries PDF for a scenario that doesn't have one yet.
 - **Builds:** reopen any earlier build.
 - **Fund list:** ABS **Export 1353** (Fund Code Listing) or **Export 1211** (Fund Codes) gives the type
@@ -67,14 +66,19 @@ py -3 tools\split_projects.py "abs exports\FY2025\Project Summaries.pdf" "projec
 ## Fund sheets
 
 Fund nodes link to that fund's Fund Source Report from Legislative Finance (`legfin_files/<fund code>.pdf` in the build).
-At the start of each build AKBV asks whether to download the latest fund sheets (it shows how many are saved and when
-they were last downloaded).
 
-- **Yes:** after the pages are built, AKBV downloads the sheet for every fund the build links to (about 130 for a full
-  build, a few minutes) into the build's `legfin_files` folder, and keeps a copy in `legfin/cache`. If a download fails
-  (offline, site down), the saved copy is used and AKBV says so.
-- **No:** the saved copies in `legfin/cache` are copied into the build instead (fast, works offline).
-- `legfin/get_fund_sheets.ahk` still downloads every fund sheet at once.
+- **On import:** AKBV downloads the sheet for every fund the scenario uses (about 130, a few minutes) and keeps them
+  with the scenario in `legfin/cache/<date created>/`, the scenario's import time (the same id `budget.db` and
+  `project_files` use). A `scenario.txt` there says which scenario it is. If any download fails (offline, site down),
+  the import stops and the scenario is taken back out, so nothing changes; import again when you're back online.
+- **On build:** the scenario's saved sheets are copied into the build. Nothing is downloaded, so a build a year
+  later has the same sheets as the first one.
+- **Refresh fund sheets** (on the scenario's row): downloads them again and replaces the saved ones. If any download
+  fails, the saved ones are kept. Builds you already made keep theirs.
+- Scenarios imported before this was added get the sheets from their first build the next time AKBV starts.
+
+The saved sheets are meant to be committed with the rest of the scenario's data: after an import or refresh,
+GitHub Desktop lists them under Changes.
 
 ## Logo
 
