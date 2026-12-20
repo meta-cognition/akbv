@@ -27,7 +27,9 @@ command window to stop it.
   (its builds are kept).
 - **Import ABS files:** choose the 1512 and 272 exports and, optionally, the Capital Project Summaries PDF.
   You can check the budget names and fiscal year before importing. The import also downloads the fund sheets.
-- **Builds:** reopen any earlier build, or **Delete** one (removes its folder from `builds`).
+- **Builds:** open a build's **Operating + Capital** page (`plot-budget.html`, the top page: fund groups into the
+  operating and capital budgets; click Operating or Capital for that statewide page), or its operating or capital
+  index. Or reopen any earlier build, or **Delete** one (removes its folder from `builds`).
 - **Fund list:** ABS **Export 1353** (Fund Code Listing) or **Export 1211** (Fund Codes) gives the type
   (UGF, DGF, Other, Federal) and name of every fund; either export works. Builds use it for funds newer than
   AKBV's built-in list, so they don't show up as "(e:Unknown)". Refresh it in the Fund list section of the home page.

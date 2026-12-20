@@ -86,7 +86,8 @@
 		<tr>
 			<td class="muted">{{ b.uid | when }}</td>
 			<td>{{ b.title }}</td>
-			<td><a class="button secondary" href="/builds/{{ b.uid }}/index.html" target="_blank">Operating</a>
+			<td>{% if b.budget %}<a class="button secondary" href="/builds/{{ b.uid }}/plot-budget.html" target="_blank">Operating + Capital</a>{% endif %}
+				<a class="button secondary" href="/builds/{{ b.uid }}/index.html" target="_blank">Operating</a>
 				{% if b.capital %}<a class="button secondary" href="/builds/{{ b.uid }}/index-capital.html" target="_blank">Capital</a>{% endif %}
 				<form method="post" action="/builds/{{ b.uid }}/delete" class="inline-form" onsubmit="return confirm(this.dataset.confirm)"
 					data-confirm="Delete the build of {{ b.title }} made {{ b.uid | when }}?&#10;&#10;Its pages and files are removed from the builds folder. The scenario is kept.">

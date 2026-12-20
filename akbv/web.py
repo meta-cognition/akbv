@@ -103,7 +103,8 @@ def list_builds():
                 elif match:
                     title = match.group(1)
                 builds.append({"uid": folder.name, "title": title,
-                               "capital": (folder / "index-capital.html").exists()})
+                               "capital": (folder / "index-capital.html").exists(),
+                               "budget": (folder / "plot-budget.html").exists()})
     return builds
 
 
@@ -293,7 +294,8 @@ def build(date_created):
         (folder / "akbv-build.txt").write_text(name, encoding="utf-8")
         (folder / "akbv-scenario.txt").write_text(date_created, encoding="utf-8")
         job.notes = builder.messages
-        job.links = [{"href": url_for_build(uid, "index.html"), "text": "Operating budget"},
+        job.links = [{"href": url_for_build(uid, "plot-budget.html"), "text": "Operating + Capital"},
+                     {"href": url_for_build(uid, "index.html"), "text": "Operating budget"},
                      {"href": url_for_build(uid, "index-capital.html"), "text": "Capital budget"}]
 
     job = start_job(f"Build: {name}", work)

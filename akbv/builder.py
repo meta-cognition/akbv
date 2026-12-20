@@ -18,6 +18,10 @@ RN = "\r\n"
 POSITION_LABELS = "Permanent Part-Time|Permanent Full-Time|Non-Permanent"
 
 
+BUDGET_PAGE = "plot-budget.html"   # the top page: operating and capital together
+GO_UP_BUTTON = '<button onclick="goBack()"><< Go Up/Back One Level</button>&nbsp;|&nbsp;'
+
+
 def tabs(n):
     return "\t" * n
 
@@ -420,6 +424,8 @@ class Builder:
                 out.append(tabs(5) + "alert('OMB project file not available.'); \r\n")
             elif ahk.instr(text, "https://") or ahk.instr(text, "@@@OMBSOURCE@@@") or ahk.instr(text, "@@@LEGFINSOURCE@@@"):
                 out.append(tabs(5) + f"window.open('{text}'); \r\n")
+            elif ahk.eq(self.this_plot_name, "plot-budget"):
+                out.append(tabs(5) + f"window.location.href = '{text}';\r\n")
             elif ahk.eq(self.this_plot_name, "plot-overview"):
                 out.append(tabs(5) + "window.location.href = 'plot.html'; \r\n")
             elif ahk.instr(self.this_plot_name, "plot-statewide"):
@@ -447,6 +453,8 @@ class Builder:
         html = r(html, "@@@HEIGHT@@@", self.this_height)
         html = r(html, "@@@SMALLHEIGHT@@@", self.this_small_height)
         html = r(html, "@@@XLHEIGHT@@@", self.this_xl_height)
+        if not self.back_link:   # the top page: nothing above it
+            html = r(html, GO_UP_BUTTON, "")
         html = r(html, "@@@BACKLINK@@@", self.back_link)
         html = r(html, "@@@NODELABEL@@@", self.json_node_label)
         html = r(html, "@@@NODECOLOR@@@", self.json_node_color)
@@ -521,7 +529,7 @@ class Builder:
         self.show_values_in_labels = True
         self.format_mode = "dollars"
         self.this_width, self.this_height, self.this_small_height, self.this_xl_height = "1000", "1150", "800", "2000"
-        self.back_link = "index.html"
+        self.back_link = BUDGET_PAGE
         self.db.execute(f'DELETE FROM "{self.operating_table}" WHERE LINE_TYPE=\'Capital\';')
 
         self.InitializeColors()
@@ -571,6 +579,8 @@ class Builder:
         m += '<div id="collapse_1" class="collapse" aria-labelledby="heading_1" data-parent="#accordionDepartments">' + RN
         m += '<div class="card-body">' + RN
         m += f'<div><a href="{self.this_plot_name}.html">Statewide Operating Budget</a></div>' + RN
+        m += f'<div><a href="{BUDGET_PAGE}">Statewide Operating and Capital Budget</a></div>' + RN
+        m += '<div><a href="index-capital.html">Capital Budget index</a></div>' + RN
         m += '</div>' + RN
         m += '</div>' + RN
         m += '</div>' + RN
@@ -776,8 +786,71 @@ class Builder:
             f'INSERT INTO "{self.operating_table}" ("DEPT_NAME","RDU_NAME","RDU_NUM","COMP_NAME","COMP_NUM",'
             f'"REPORT_LINE","LINE_TYPE","FUND_GROUP","SCEN1_AMOUNT") VALUES (?,?,?,?,?,?,?,?,?)', inserts)
         self.build_capital_overview()
+        self.build_budget_overview()
         self.build_capital_department()
         self.db.execute(f'DELETE FROM "{self.operating_table}" WHERE LINE_TYPE=\'Capital\';')
+
+    def build_budget_overview(self):
+        """The top page: fund groups (UGF, DGF, Other, Federal) into Operating and Capital. Clicking
+        Operating or Capital opens that statewide page; it has no Go Up, as nothing is above it.
+        The pages built after it carry settings over from the pages before (as AKBV.ahk did), so every
+        setting is put back afterwards and those pages come out exactly as before."""
+        saved = dict(self.__dict__)
+        try:
+            self._build_budget_overview()
+        finally:
+            keep = {k: getattr(self, k) for k in ("pages_written", "messages", "needed_fund_codes")}
+            self.__dict__.clear()
+            self.__dict__.update(saved)
+            self.__dict__.update(keep)
+
+    def _build_budget_overview(self):
+        self.parent_levels = 0
+        self.sql_table = self.operating_table
+        self.format_mode = "dollars"
+        self.show_values_in_labels = True
+        self.this_plot_name = "plot-budget"
+        self.this_plot_title = "Statewide Operating and Capital (including duplicative fund sources, inter-agency spend)"
+        self.this_width, self.this_height, self.this_small_height, self.this_xl_height = "1000", "575", "400", "1000"
+        self.back_link = ""
+        self.this_output_file = self.build_directory / BUDGET_PAGE
+        sides = (("Operating", "Revenue", "plot-statewide.html"), ("Capital", "Capital", "plot-capital.html"))
+        totals = {}
+        for name, line_type, _ in sides:
+            for group, value in self.db.rows(
+                    f'SELECT FUND_GROUP, SUM(SCEN1_AMOUNT) FROM "{self.sql_table}" WHERE LINE_TYPE=? '
+                    f'GROUP BY FUND_GROUP;', (line_type,)):
+                if ahk.greater_than_zero(value):
+                    totals[(group, name)] = value
+        groups = sorted({group for group, _ in totals})          # same order as the statewide pages
+        self.nodes_columns, self.nodes_all, self.links, self.hyperlink_ids = [], [], [], []
+        group_rows, side_rows = [], []
+        self.nodes_columns = [{"column_name": "FUND_GROUP", "rows": group_rows},
+                              {"column_name": "BUDGET", "rows": side_rows}]
+        for group in groups:
+            total = sum(ahk.as_number(v) for (g, _), v in totals.items() if g == group)
+            node = {"node_name": group, "node_rgb_color": self.NodeColor(group), "node_id": len(self.nodes_all),
+                    "node_total": total, "node_project_link": ""}
+            group_rows.append(node)
+            self.nodes_all.append(node)
+        for name, _, page in sides:
+            total = sum(ahk.as_number(v) for (_, n), v in totals.items() if n == name)
+            if not ahk.greater_than_zero(total):
+                continue
+            node = {"node_name": name, "node_rgb_color": "rgb(0,128,128)", "node_id": len(self.nodes_all),
+                    "node_total": total, "node_project_link": ""}
+            side_rows.append(node)
+            self.nodes_all.append(node)
+            self.hyperlink_ids.append({"id": node["node_id"], "link_identifier_text": page})
+        for (group, name), value in totals.items():
+            self.links.append({"link_source": self.node_id("FUND_GROUP", group),
+                               "link_target": self.node_id("BUDGET", name), "link_value": value,
+                               "link_label": f"{self.format_to_readable(value)} to {name}<br />Fund Source: {group}",
+                               "link_color": self.LinkColor(group)})
+        grand_total = self.format_to_readable(sum(ahk.as_number(v) for v in totals.values()))
+        self.this_title = (f"{self.operating_scenario_name} / {self.capital_scenario_name} <br /> "
+                           f"{self.this_plot_title} ({grand_total})")
+        self.page()
 
     def build_capital_overview(self):
         self.parent_levels = 0
@@ -789,7 +862,7 @@ class Builder:
         plot_total = self.format_to_readable(self.sum_sql("SCEN1_AMOUNT", "LINE_TYPE='Capital'"))
         self.this_title = f"{self.this_scenario_name} <br /> {self.this_plot_title} ({plot_total})"
         self.this_width, self.this_height, self.this_small_height = "1000", "1150", "800"
-        self.back_link = "index-capital.html"
+        self.back_link = BUDGET_PAGE
         self.this_output_file = self.build_directory / (self.this_plot_name + ".html")
         self.statewide_capital_output_file = self.this_output_file
         self.sql_filter = "LINE_TYPE='Capital'"
@@ -814,6 +887,8 @@ class Builder:
         m += '<div id="collapse_1" class="collapse" aria-labelledby="heading_1" data-parent="#accordionDepartments">' + RN
         m += '<div class="card-body">' + RN
         m += f'<div><a href="{self.this_plot_name}.html">Statewide Capital Budget</a></div>' + RN
+        m += f'<div><a href="{BUDGET_PAGE}">Statewide Operating and Capital Budget</a></div>' + RN
+        m += '<div><a href="index.html">Operating Budget index</a></div>' + RN
         m += '</div>' + RN
         m += '</div>' + RN
         m += '</div>' + RN
