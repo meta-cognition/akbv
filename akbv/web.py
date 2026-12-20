@@ -17,7 +17,7 @@ from pathlib import Path
 from flask import Flask, abort, flash, jsonify, redirect, render_template, request, send_from_directory, url_for
 from werkzeug.utils import secure_filename
 
-from . import db as dbmod, fund_sheets, paths, project_pdfs
+from . import db as dbmod, fund_list, fund_sheets, paths, project_pdfs
 from .builder import Builder
 
 app = Flask(__name__)
@@ -118,7 +118,10 @@ def home():
         s["project_pdfs"] = project_pdfs.count(s["date_created"])
     saved, newest = fund_sheets.cache_info(paths.LEGFIN_CACHE)
     running = [j for j in JOBS.values() if j.status == "running"]
+    fund_count, fund_list_saved = fund_list.info()
     return render_template("home.html", scenarios=scenarios, builds=list_builds()[:30],
+                           fund_count=fund_count,
+                           fund_list_saved=fund_list_saved.strftime("%Y-%m-%d") if fund_list_saved else None,
                            saved_sheets=saved,
                            newest_sheets=datetime.fromtimestamp(newest).strftime("%Y-%m-%d") if newest else None,
                            running=running)
@@ -169,6 +172,21 @@ def build(date_created):
 
     job = start_job(f"Build: {name}", work)
     return redirect(url_for("job_page", job_id=job.id)) if job else busy_redirect()
+
+
+@app.post("/fund-list")
+def upload_fund_list():
+    upload = request.files.get("fund_list")
+    if not upload or not upload.filename:
+        flash("Choose the fund list export first.")
+        return redirect(url_for("home"))
+    try:
+        count = fund_list.save(upload.read())
+    except ValueError as error:
+        flash(str(error))
+    else:
+        flash(f"Fund list saved: {count} funds. The next build uses it.")
+    return redirect(url_for("home"))
 
 
 def url_for_build(uid, page):

@@ -54,6 +54,19 @@
 </section>
 
 <section>
+	<h2>Fund list</h2>
+	<p class="muted">
+		{% if fund_count %}{{ fund_count }} funds, saved {{ fund_list_saved }}.{% else %}No fund list saved yet.{% endif %}
+		Builds use it for the type (UGF, DGF, Other, Federal) and name of funds newer than AKBV's built-in list.
+		When a build notes an unknown fund, export a new one from ABS (Export Fund Code Listing) and add it here.
+	</p>
+	<form method="post" action="/fund-list" enctype="multipart/form-data">
+		<input type="file" name="fund_list" accept=".txt" required>
+		<button type="submit" class="secondary">Save fund list</button>
+	</form>
+</section>
+
+<section>
 	<h2>Builds</h2>
 	{% if not builds %}<p class="muted">No builds yet.</p>{% else %}
 	<table>

@@ -10,7 +10,7 @@ import os
 import shutil
 from pathlib import Path
 
-from . import ahk, paths, reference_data as ref
+from . import ahk, fund_list, paths, reference_data as ref
 from .db import Database
 
 RN = "\r\n"
@@ -40,7 +40,8 @@ class BuildCancelled(Exception):
 
 class Builder:
     def __init__(self, date_created, uid, refresh_fund_sheets=False, progress=None, db=None,
-                 builds_dir=None, project_files_dir=None, legfin_cache_dir=None, fund_sheet_fetcher=None):
+                 builds_dir=None, project_files_dir=None, legfin_cache_dir=None, fund_sheet_fetcher=None,
+                 fund_list_path=None):
         self.db = db or Database()
         self.date_created = date_created
         self.uid = uid
@@ -51,12 +52,16 @@ class Builder:
         self.project_files_dir = Path(project_files_dir or paths.PROJECT_FILES)
         self.legfin_cache_dir = Path(legfin_cache_dir or paths.LEGFIN_CACHE)
         self.fund_sheet_fetcher = fund_sheet_fetcher
+        # ABS fund list: types and names of funds newer than AKBV.ahk's built-in lists
+        self.fund_list = fund_list.load(fund_list_path)
+        self._operating_fund_names = None
         self.template = (paths.TEMPLATES / "template.html").read_text(encoding="utf-8")
         self.menu_template = (paths.TEMPLATES / "menu-template.html").read_text(encoding="utf-8")
         self.pages_written = 0
 
     def message(self, text):
-        self.messages.append(text)
+        if text not in self.messages:  # AKBV.ahk showed a message box each time; once is enough here
+            self.messages.append(text)
 
     # ------------------------------------------------------------------ start
 
@@ -178,7 +183,11 @@ class Builder:
                             (ref.FEDERAL_FUND_CODES, "Federal Funds")):
             if code in codes:
                 return name
-        self.message(f"fund_type: unable to determine fund type for: |{code}|")
+        key = fund_list.type_key(self.fund_list.get(code))
+        if key:
+            return {"UGF": "Unrestricted General Funds", "DGF": "Designated General Funds",
+                    "Other": "Other Funds", "Federal": "Federal Funds"}[key]
+        self.message(f"fund_type: unable to determine fund type for: |{code}|{self.fund_list_hint(code)}")
         return "UNKNOWN"
 
     def fund_type_short(self, fund):
@@ -187,7 +196,10 @@ class Builder:
                             (ref.OTHER_FUND_CODES, "(O)"), (ref.FEDERAL_FUND_CODES, "(Fed)")):
             if code in codes:
                 return name
-        self.message(f"fund_type_short: unable to determine fund type for: |{code}|")
+        key = fund_list.type_key(self.fund_list.get(code))
+        if key:
+            return {"UGF": "(UGF)", "DGF": "(DGF)", "Other": "(O)", "Federal": "(Fed)"}[key]
+        self.message(f"fund_type_short: unable to determine fund type for: |{code}|{self.fund_list_hint(code)}")
         return "(e:Unknown)"
 
     def translate_fund_to_operating(self, capital_fund):
@@ -195,8 +207,24 @@ class Builder:
         for capital, operating in ref.FUND_TRANSLATE:
             if ahk.eq(capital, code):
                 return operating
-        self.message(f'translate_fund_to_operating: could not translate fund, "{code}".')
+        # A fund newer than AKBV.ahk's list: use the operating budget's name for it, so capital and
+        # operating money from that fund meet in the same node; else the name in the ABS fund list.
+        if self._operating_fund_names is None:
+            self._operating_fund_names = {}
+            for (report_line,) in self.db.rows(f'SELECT DISTINCT REPORT_LINE FROM "{self.operating_table}" '
+                                               f"WHERE LINE_TYPE='Revenue'"):
+                self._operating_fund_names.setdefault(report_line[:4], report_line)
+        if code in self._operating_fund_names:
+            return self._operating_fund_names[code]
+        if code in self.fund_list:
+            return f"{code} {self.fund_list[code]['LONG_NAME']}"
+        self.message(f'translate_fund_to_operating: could not translate fund, "{code}".{self.fund_list_hint(code)}')
         return code
+
+    def fund_list_hint(self, code):
+        if not self.fund_list:
+            return " Add the ABS fund list on the AKBV home page so new funds are recognized."
+        return f" Fund {code} is not in the saved ABS fund list either: add a newer fund list export."
 
     @staticmethod
     def translate_color_column(column):
