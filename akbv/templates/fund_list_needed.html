@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_file_picker.html" import file_picker %}
 {% block content %}
 <section>
 	<h2>Update the fund list first</h2>
@@ -9,7 +10,7 @@
 	Either one works. Choose the exported .txt file here, and AKBV will save it and build.</p>
 	<form method="post" action="/scenarios/{{ date_created }}/build" enctype="multipart/form-data">
 		{% if refresh %}<input type="hidden" name="refresh_fund_sheets" value="on">{% endif %}
-		<input type="file" name="fund_list" accept=".txt" required>
+		{{ file_picker("fund_list", "fundlist", "Choose Export 1353 or 1211 (fund list)", required=True) }}
 		<p>
 			<button type="submit">Save fund list and build</button>
 			<button type="submit" name="build_anyway" value="1" class="secondary" formnovalidate>Build without it</button>

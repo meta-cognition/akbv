@@ -32,6 +32,11 @@
 	pre.log { background:#11151c; color:#d8dee9; padding:14px; border-radius:6px; max-height:460px; overflow:auto; font-size:13px; }
 	details summary { cursor:pointer; color:var(--accent); font-size:14px; }
 	.actions form { display:inline-block; margin:0 6px 6px 0; }
+	.picker { display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap; position:relative; }
+	.picker-input { position:absolute; left:0; bottom:0; width:1px; height:1px; opacity:0; }	/* the button below opens it */
+	.picker-button { font-weight:600; }
+	.picker-status.ok { color:#1d7a3a; }
+	.picker-status.bad { color:#b3261e; font-weight:600; }
 </style>
 </head>
 <body>
@@ -39,6 +44,43 @@
 <main>
 {% for message in get_flashed_messages() %}<div class="flash">{{ message }}</div>{% endfor %}
 {% block content %}{% endblock %}
+<script>
+// File choosers: say which file was chosen and check it is the right ABS file (same rules as akbv/exports.py).
+const KINDS = {"1512": "1512 export (Component Detail)", "272": "272 export (Project Information)",
+	"pdf": "Capital Project Summaries PDF", "fundlist": "fund list (Export 1353 or 1211)"};
+async function detectKind(file) {
+	const head = new Uint8Array(await file.slice(0, 8192).arrayBuffer());
+	const text = new TextDecoder("latin1").decode(head);
+	if (text.startsWith("%PDF")) return "pdf";
+	const columns = new Set(text.replace(/^\ufeff|^\xef\xbb\xbf/, "").split(/\r?\n/)[0].split("\t").map(c => c.trim().toUpperCase()));
+	const has = (...names) => names.every(n => columns.has(n));
+	if (has("REPORT_SORT", "SCEN1_AMOUNT")) return "1512";
+	if (has("SCENARIO_ID", "REFNUM")) return "272";
+	if (has("FUND_CODE", "SHORT_NAME")) return "fundlist";
+	return null;
+}
+document.querySelectorAll(".picker").forEach(picker => {
+	const input = picker.querySelector("input"), status = picker.querySelector(".picker-status");
+	const expected = picker.dataset.kind;
+	input.addEventListener("change", async () => {
+		input.setCustomValidity("");
+		status.className = "picker-status muted";
+		const file = input.files[0];
+		if (!file) { status.textContent = input.required ? "No file chosen" : "Optional, no file chosen"; return; }
+		const found = await detectKind(file);
+		if (found === expected) {
+			status.textContent = "\u2713 " + file.name + " \u2014 looks like the " + KINDS[expected];
+			status.className = "picker-status ok";
+		} else {
+			const message = found ? "This is the " + KINDS[found] + ", not the " + KINDS[expected] + "."
+				: "This doesn't look like the " + KINDS[expected] + ".";
+			status.textContent = "\u26a0 " + file.name + " \u2014 " + message;
+			status.className = "picker-status bad";
+			input.setCustomValidity(message);
+		}
+	});
+});
+</script>
 </main>
 </body>
 </html>
