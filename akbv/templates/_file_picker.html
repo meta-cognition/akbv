@@ -1,0 +1,9 @@
+{#- A file chooser whose button says which ABS file to pick, and which checks the file once chosen.
+    kind: "1512", "272", "pdf" or "fundlist" (see KINDS in akbv/exports.py and the script in base.html). -#}
+{% macro file_picker(name, kind, button_text, required=False) -%}
+<span class="picker" data-kind="{{ kind }}">
+	<input type="file" name="{{ name }}" accept="{{ '.pdf' if kind == 'pdf' else '.txt' }}" {% if required %}required{% endif %} class="picker-input">
+	<button type="button" class="secondary picker-button" onclick="this.previousElementSibling.click()">{{ button_text }}</button>
+	<span class="picker-status muted">{{ "No file chosen" if required else "Optional, no file chosen" }}</span>
+</span>
+{%- endmacro %}

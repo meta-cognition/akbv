@@ -31,7 +31,7 @@ command window to stop it.
 - **Builds:** reopen any earlier build.
 - **Fund list:** ABS **Export 1353** (Fund Code Listing) or **Export 1211** (Fund Codes) gives the type
   (UGF, DGF, Other, Federal) and name of every fund; either export works. Builds use it for funds newer than
-  AKBV's built-in list, so they don't show up as "(e:Unknown)". Refresh it on the home page or when importing.
+  AKBV's built-in list, so they don't show up as "(e:Unknown)". Refresh it in the Fund list section of the home page.
   When you build a scenario with a fund AKBV doesn't know, it asks for a new export first (or you can build
   without it). It is kept in `sqlite/fund_codes.tsv` (only the code, names, class and active columns).
 

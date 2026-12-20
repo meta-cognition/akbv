@@ -17,7 +17,7 @@ from pathlib import Path
 from flask import Flask, abort, flash, jsonify, redirect, render_template, request, send_from_directory, url_for
 from werkzeug.utils import secure_filename
 
-from . import db as dbmod, fund_list, fund_sheets, paths, project_pdfs
+from . import db as dbmod, exports, fund_list, fund_sheets, paths, project_pdfs
 from .builder import Builder
 
 app = Flask(__name__)
@@ -231,11 +231,12 @@ def import_upload():
         file_1512 = save_upload(request.files.get("file_1512"), folder, ".txt")
         file_272 = save_upload(request.files.get("file_272"), folder, ".txt")
         pdf = save_upload(request.files.get("import_project_pdf"), folder, ".pdf")
-        fund_upload = request.files.get("import_fund_list")
-        if fund_upload and fund_upload.filename:
-            flash(f"Fund list saved: {fund_list.save(fund_upload.read())} funds.")
         if not file_1512 or not file_272:
             raise ValueError("Choose both the 1512 (operating) and 272 (capital) export files.")
+        exports.check(file_1512, "1512")
+        exports.check(file_272, "272")
+        if pdf:
+            exports.check(pdf, "pdf")
         info = dbmod.read_scenario_info(file_1512, file_272)
     except Exception as error:
         shutil.rmtree(folder, ignore_errors=True)
@@ -288,6 +289,7 @@ def attach_project_pdf(date_created):
         pdf = save_upload(request.files.get("project_pdf"), folder, ".pdf")
         if not pdf:
             raise ValueError("Choose the Capital Project Summaries PDF.")
+        exports.check(pdf, "pdf")
     except Exception as error:
         shutil.rmtree(folder, ignore_errors=True)
         flash(str(error))
