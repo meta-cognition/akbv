@@ -231,9 +231,6 @@ def import_upload():
         file_1512 = save_upload(request.files.get("file_1512"), folder, ".txt")
         file_272 = save_upload(request.files.get("file_272"), folder, ".txt")
         pdf = save_upload(request.files.get("import_project_pdf"), folder, ".pdf")
-        fund_upload = request.files.get("import_fund_list")
-        if fund_upload and fund_upload.filename:
-            flash(f"Fund list saved: {fund_list.save(fund_upload.read())} funds.")
         if not file_1512 or not file_272:
             raise ValueError("Choose both the 1512 (operating) and 272 (capital) export files.")
         exports.check(file_1512, "1512")
