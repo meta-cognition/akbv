@@ -9,15 +9,13 @@ The Python version does the same import and build as `AKBV.ahk`, from a page in 
 It uses the same `sqlite/budget.db`, `builds`, `project_files` and `legfin/cache` folders, so both versions
 see the same scenarios and builds.
 
-One-time setup, with [Python 3](https://www.python.org/downloads/) installed:
+With [Python 3](https://www.python.org/downloads/) installed (tick **Add python.exe to PATH** when installing),
+double-click **`Start AKBV.cmd`**. The first time, it installs what it needs (Flask and pypdf).
+
+Or from a command prompt in this folder:
 
 ```
-py -3 -m pip install -r requirements.txt
-```
-
-Then, from this folder:
-
-```
+py -3 -m pip install -r requirements.txt   (once)
 py -3 -m akbv
 ```
 
