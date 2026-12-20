@@ -29,10 +29,11 @@ command window to stop it.
   You can check the budget names and fiscal year before importing.
 - **Add project PDF:** split a project summaries PDF for a scenario that doesn't have one yet.
 - **Builds:** reopen any earlier build.
-- **Fund list:** the ABS *Export Fund Code Listing* gives the type (UGF, DGF, Other, Federal) and name of every fund.
-  Builds use it for funds newer than AKBV's built-in list, so they don't show up as "(e:Unknown)". When a build
-  notes an unknown fund, export a fresh list from ABS and add it here. It is kept in `sqlite/fund_codes.tsv`
-  (only the code, names, class and active columns).
+- **Fund list:** ABS **Export 1353** (Fund Code Listing) or **Export 1211** (Fund Codes) gives the type
+  (UGF, DGF, Other, Federal) and name of every fund; either export works. Builds use it for funds newer than
+  AKBV's built-in list, so they don't show up as "(e:Unknown)". Refresh it on the home page or when importing.
+  When you build a scenario with a fund AKBV doesn't know, it asks for a new export first (or you can build
+  without it). It is kept in `sqlite/fund_codes.tsv` (only the code, names, class and active columns).
 
 The code is in `akbv/`. `akbv/builder.py` follows `AKBV.ahk`'s build step by step and uses the same HTML templates
 in `resources/html_templates`.

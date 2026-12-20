@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<section>
+	<h2>Update the fund list first</h2>
+	<p>{{ name }} uses {{ "a fund" if funds|length == 1 else "funds" }} AKBV doesn't know the type of yet:</p>
+	<ul>{% for code, fund_name in funds %}<li>{{ fund_name }}</li>{% endfor %}</ul>
+	{% if error %}<div class="flash">{{ error }}</div>{% endif %}
+	<p>In ABS, run <strong>Export 1353</strong> (Fund Code Listing) or <strong>Export 1211</strong> (Fund Codes).
+	Either one works. Choose the exported .txt file here, and AKBV will save it and build.</p>
+	<form method="post" action="/scenarios/{{ date_created }}/build" enctype="multipart/form-data">
+		{% if refresh %}<input type="hidden" name="refresh_fund_sheets" value="on">{% endif %}
+		<input type="file" name="fund_list" accept=".txt" required>
+		<p>
+			<button type="submit">Save fund list and build</button>
+			<button type="submit" name="build_anyway" value="1" class="secondary" formnovalidate>Build without it</button>
+			<a href="/" class="muted">Cancel</a>
+		</p>
+	</form>
+	<p class="muted">Built without it, these funds show as "(e:Unknown)" in link labels and have no fund type color.</p>
+</section>
+{% endblock %}

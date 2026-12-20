@@ -223,8 +223,8 @@ class Builder:
 
     def fund_list_hint(self, code):
         if not self.fund_list:
-            return " Add the ABS fund list on the AKBV home page so new funds are recognized."
-        return f" Fund {code} is not in the saved ABS fund list either: add a newer fund list export."
+            return f" Save ABS {fund_list.EXPORTS} on the AKBV home page so new funds are recognized."
+        return f" Fund {code} is not in the saved fund list either: save a new ABS {fund_list.EXPORTS}."
 
     @staticmethod
     def translate_color_column(column):

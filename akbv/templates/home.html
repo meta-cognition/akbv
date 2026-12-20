@@ -48,6 +48,7 @@
 			<div><label>Operating export (Component Detail, 1512)</label><input type="file" name="file_1512" accept=".txt" required></div>
 			<div><label>Capital export (Project Information, 272)</label><input type="file" name="file_272" accept=".txt" required></div>
 			<div><label>Capital Project Summaries PDF <span class="muted">(optional)</span></label><input type="file" name="import_project_pdf" accept=".pdf"></div>
+			<div><label>Fund list: Export 1353 or 1211 <span class="muted">(optional, refreshes the fund list)</span></label><input type="file" name="import_fund_list" accept=".txt"></div>
 		</div>
 		<p><button type="submit">Next: check names</button></p>
 	</form>
@@ -58,11 +59,12 @@
 	<p class="muted">
 		{% if fund_count %}{{ fund_count }} funds, saved {{ fund_list_saved }}.{% else %}No fund list saved yet.{% endif %}
 		Builds use it for the type (UGF, DGF, Other, Federal) and name of funds newer than AKBV's built-in list.
-		When a build notes an unknown fund, export a new one from ABS (Export Fund Code Listing) and add it here.
+		To refresh it, run <strong>Export 1353</strong> (Fund Code Listing) or <strong>Export 1211</strong> (Fund Codes)
+		in ABS and save the file here. A build asks for it when a scenario has a fund AKBV doesn't know.
 	</p>
 	<form method="post" action="/fund-list" enctype="multipart/form-data">
 		<input type="file" name="fund_list" accept=".txt" required>
-		<button type="submit" class="secondary">Save fund list</button>
+		<button type="submit" class="secondary">Save fund list (Export 1353 or 1211)</button>
 	</form>
 </section>
 

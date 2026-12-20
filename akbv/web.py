@@ -150,11 +150,27 @@ def build_file(subpath):
 def build(date_created):
     refresh = request.form.get("refresh_fund_sheets") == "on"
     database = dbmod.Database()
-    scenario = database.scenario(date_created)
-    database.close()
-    if not scenario:
-        abort(404)
-    name = f"{scenario['operating']['alias']} / {scenario['capital']['alias']} (FY{scenario['fiscal_year']})"
+    try:
+        scenario = database.scenario(date_created)
+        if not scenario:
+            abort(404)
+        name = f"{scenario['operating']['alias']} / {scenario['capital']['alias']} (FY{scenario['fiscal_year']})"
+        error = None
+        upload = request.files.get("fund_list")
+        if upload and upload.filename:
+            try:
+                fund_list.save(upload.read())
+            except ValueError as problem:
+                error = str(problem)
+        unknown = [] if request.form.get("build_anyway") else fund_list.unknown_funds(database, date_created)
+        if unknown and upload and upload.filename and not error:
+            error = "That fund list doesn't have these funds either. Export a newer one from ABS."
+    finally:
+        database.close()
+    if unknown:
+        # Ask for a newer ABS fund list before building, so no page says "(e:Unknown)".
+        return render_template("fund_list_needed.html", date_created=date_created, name=name, funds=unknown,
+                               refresh=refresh, error=error)
 
     def work(job):
         uid = now_uid()
@@ -215,6 +231,9 @@ def import_upload():
         file_1512 = save_upload(request.files.get("file_1512"), folder, ".txt")
         file_272 = save_upload(request.files.get("file_272"), folder, ".txt")
         pdf = save_upload(request.files.get("import_project_pdf"), folder, ".pdf")
+        fund_upload = request.files.get("import_fund_list")
+        if fund_upload and fund_upload.filename:
+            flash(f"Fund list saved: {fund_list.save(fund_upload.read())} funds.")
         if not file_1512 or not file_272:
             raise ValueError("Choose both the 1512 (operating) and 272 (capital) export files.")
         info = dbmod.read_scenario_info(file_1512, file_272)

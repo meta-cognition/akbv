@@ -12,4 +12,4 @@ LEGFIN_CACHE = ROOT / "legfin" / "cache"
 TEMPLATES = ROOT / "resources" / "html_templates"
 PLOTLY_JS = ROOT / "resources" / "js" / "plotly" / "plotly-latest.min.js"
 UPLOADS = ROOT / "sqlite" / "uploads"
-FUND_LIST = ROOT / "sqlite" / "fund_codes.tsv"   # from the ABS "Export Fund Code Listing"
+FUND_LIST = ROOT / "sqlite" / "fund_codes.tsv"   # from ABS Export 1353 (Fund Code Listing) or Export 1211 (Fund Codes)
