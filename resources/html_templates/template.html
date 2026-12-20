@@ -187,7 +187,7 @@
 	};
 	var data = [data];
 	var layout = {
-		title: "@@@TITLE@@@",
+		title: { text: "@@@TITLE@@@" },	// plotly.js 3+ needs the title as an object
 		width: @@@WIDTH@@@,
 		height: @@@HEIGHT@@@,
 		showlegend: true,
