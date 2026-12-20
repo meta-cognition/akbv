@@ -3,11 +3,10 @@ Alaska Budget Visualizer
 
 ![akbv_demo](https://user-images.githubusercontent.com/76786173/109428765-04154680-79a5-11eb-891b-57499ea8225d.gif)
 
-## Running AKBV in your browser (Python version)
+## Running AKBV
 
-The Python version does the same import and build as `AKBV.ahk`, from a page in your browser.
-It uses the same `sqlite/budget.db`, `builds`, `project_files` and `legfin/cache` folders, so both versions
-see the same scenarios and builds.
+AKBV runs in your browser. It keeps its data in `sqlite/budget.db` and the `builds`, `project_files` and
+`legfin/cache` folders.
 
 With [Python 3](https://www.python.org/downloads/) installed (tick **Add python.exe to PATH** when installing),
 double-click **`Start AKBV.cmd`**. The first time, it installs what it needs (Flask and pypdf).
@@ -34,23 +33,17 @@ command window to stop it.
   When you build a scenario with a fund AKBV doesn't know, it asks for a new export first (or you can build
   without it). It is kept in `sqlite/fund_codes.tsv` (only the code, names, class and active columns).
 
-The code is in `akbv/`. `akbv/builder.py` follows `AKBV.ahk`'s build step by step and uses the same HTML templates
-in `resources/html_templates`.
+The code is in `akbv/`. `akbv/builder.py` builds the pages from the HTML templates in `resources/html_templates`.
+It is a port of the AutoHotkey version's build and makes the same pages.
 
 ## Capital project PDFs
 
 Capital department pages link each appropriation and allocation to its project summary PDF (`omb_files/<refnum>.pdf` in the build).
 
-**In AKBV:** when importing ABS files, after the 1512 and 272 exports you are asked for the
-**Capital Project Summaries PDF** (optional, Cancel skips it). AKBV splits it into
-`project_files/<date created>/<refnum>.pdf` and shows a summary, including a check against the 272 export.
-Every build of that scenario copies those PDFs into its `omb_files` folder. Building a scenario that has no
-project PDFs offers to select one then, so older imports can be filled in.
-
-AKBV uses `tools\split_projects.exe`, so the PC running it does not need Python. GitHub builds that exe
-from `tools/split_projects.py` (see `.github/workflows/build-splitter.yml`) whenever the script changes,
-tests it on the FY2025 project PDF, and commits it back to the branch. Pull to get the latest exe.
-If the exe is missing, AKBV falls back to Python 3 with pypdf (`py -3 -m pip install -r tools\requirements.txt`).
+**In AKBV:** when importing ABS files, you can also choose the **Capital Project Summaries PDF** (optional).
+AKBV splits it into `project_files/<date created>/<refnum>.pdf` and checks it against the 272 export.
+Every build of that scenario copies those PDFs into its `omb_files` folder. For a scenario that has no
+project PDFs, use **Add project PDF** on its row of the home page.
 
 **By hand:** `tools/split_projects.py` splits the ABS project summary PDF (one `Reference No:` header per page)
 into one `<refnum>.pdf` per project, keeping multi-page projects together. It replaces the A-PDF Content Splitter
@@ -79,6 +72,11 @@ Fund nodes link to that fund's Fund Source Report from Legislative Finance (`leg
 
 The saved sheets are meant to be committed with the rest of the scenario's data: after an import or refresh,
 GitHub Desktop lists them under Changes.
+
+## Old versions
+
+The AutoHotkey version (`AKBV.ahk`, its `includes`, `sqlite3.dll` and `get_fund_sheets.ahk`) is kept in `_OLD v3`,
+next to the earlier `_OLD v1` and `_OLD v2`. It is no longer used and won't run from there.
 
 ## Logo
 
