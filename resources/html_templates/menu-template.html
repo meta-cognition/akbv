@@ -2,13 +2,13 @@
 <html>
 <head>
 	<title>@@@HTMLTITLE@@@</title>
+	<!-- AKBV ICON --><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJBS0JWIj48dGl0bGU+QUtCVjwvdGl0bGU+PHJlY3Qgd2lkdGg9IjEyMCIgaGVpZ2h0PSIxMjAiIHJ4PSIyNiIgZmlsbD0iIzAwMjA2MCIvPjxwYXRoIGQ9Ik0zMCwyNiBDNjAuMCwyNiA2MC4wLDQ0IDkwLDQ0IEw5MCw2NiBDNjAuMCw2NiA2MC4wLDQ4IDMwLDQ4IFoiIGZpbGw9IiM5RkI0RDYiIGZpbGwtb3BhY2l0eT0iMC44NSIvPjxyZWN0IHg9IjIzIiB5PSIyNiIgd2lkdGg9IjciIGhlaWdodD0iMjIiIHJ4PSIxIiBmaWxsPSIjRkZGRkZGIi8+PHBhdGggZD0iTTMwLDU0IEM2MC4wLDU0IDYwLjAsNjYgOTAsNjYgTDkwLDc2IEM2MC4wLDc2IDYwLjAsNjQgMzAsNjQgWiIgZmlsbD0iI0ZGQzAwMCIgZmlsbC1vcGFjaXR5PSIwLjg1Ii8+PHJlY3QgeD0iMjMiIHk9IjU0IiB3aWR0aD0iNyIgaGVpZ2h0PSIxMCIgcng9IjEiIGZpbGw9IiNGRkMwMDAiLz48cGF0aCBkPSJNMzAsNzAgQzYwLjAsNzAgNjAuMCw3NiA5MCw3NiBMOTAsODggQzYwLjAsODggNjAuMCw4MiAzMCw4MiBaIiBmaWxsPSIjQzJDOEQwIiBmaWxsLW9wYWNpdHk9IjAuODUiLz48cmVjdCB4PSIyMyIgeT0iNzAiIHdpZHRoPSI3IiBoZWlnaHQ9IjEyIiByeD0iMSIgZmlsbD0iI0Q5RDlEOSIvPjxwYXRoIGQ9Ik0zMCw4OCBDNjAuMCw4OCA2MC4wLDg4IDkwLDg4IEw5MCw5OCBDNjAuMCw5OCA2MC4wLDk4IDMwLDk4IFoiIGZpbGw9IiM3RkE3Q0YiIGZpbGwtb3BhY2l0eT0iMC44NSIvPjxyZWN0IHg9IjIzIiB5PSI4OCIgd2lkdGg9IjciIGhlaWdodD0iMTAiIHJ4PSIxIiBmaWxsPSIjN0ZBN0NGIi8+PHJlY3QgeD0iOTAiIHk9IjQ0IiB3aWR0aD0iNyIgaGVpZ2h0PSI1NCIgcng9IjEiIGZpbGw9IiNGRkZGRkYiLz48cG9seWdvbiBwb2ludHM9IjkzLjAwLDE1LjAwIDk1LjQ3LDIxLjYwIDEwMi41MSwyMS45MSA5Ni45OSwyNi4zMCA5OC44OCwzMy4wOSA5My4wMCwyOS4yMCA4Ny4xMiwzMy4wOSA4OS4wMSwyNi4zMCA4My40OSwyMS45MSA5MC41MywyMS42MCIgZmlsbD0iI0ZGQzAwMCIvPjwvc3ZnPg=="><!-- /AKBV ICON -->
 	<!-- Plotly.js --><!-- @@@UID@@@ -->
 	<script src="@@@PLOTLYSOURCE@@@"></script>
 	<meta charset="UTF-8">
 	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 	<meta http-equiv="Pragma" content="no-cache" />
 	<meta http-equiv="Expires" content="0" />
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Tangerine">
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
 	<style>
 		.node-label-text-path { 
@@ -48,11 +48,10 @@
 		} 
 		*/
 		.akbv {
-			font-family: 'Tangerine', serif;
-			font-size: 36px;
-			text-shadow: 4px 4px 4px #aaa;
-			margin: auto auto 10px auto;
-			text-align:center;
+			/* the AKBV logo, made by tools/make_logo.py */
+			margin: 6px auto 8px auto;
+			text-align: center;
+			line-height: 0;
 		}
         .abs-scenario {
 			font-family: Verdana;;
@@ -79,7 +78,7 @@
 	</style>
 </head>
 <body>
-<div class="akbv">Alaska Budget Visualizer (beta)</div>
+<div class="akbv"><!-- AKBV LOGO --><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" height="96" width="384" role="img" aria-label="AKBV - Alaska Budget Visualizer"><title>AKBV - Alaska Budget Visualizer</title><path d="M24,12 C60.0,12 60.0,38 96,38 L96,66 C60.0,66 60.0,40 24,40 Z" fill="#002060" fill-opacity="0.45"/><rect x="16" y="12" width="8" height="28" rx="1" fill="#002060"/><path d="M24,48 C60.0,48 60.0,66 96,66 L96,78 C60.0,78 60.0,60 24,60 Z" fill="#FFC000" fill-opacity="0.45"/><rect x="16" y="48" width="8" height="12" rx="1" fill="#FFC000"/><path d="M24,68 C60.0,68 60.0,78 96,78 L96,94 C60.0,94 60.0,84 24,84 Z" fill="#A5A5A5" fill-opacity="0.45"/><rect x="16" y="68" width="8" height="16" rx="1" fill="#A5A5A5"/><path d="M24,92 C60.0,92 60.0,94 96,94 L96,106 C60.0,106 60.0,104 24,104 Z" fill="#3F78A7" fill-opacity="0.45"/><rect x="16" y="92" width="8" height="12" rx="1" fill="#3F78A7"/><rect x="96" y="38" width="8" height="68" rx="1" fill="#002060"/><polygon points="100.00,7.00 102.72,14.26 110.46,14.60 104.39,19.43 106.47,26.90 100.00,22.62 93.53,26.90 95.61,19.43 89.54,14.60 97.28,14.26" fill="#FFC000"/><text x="134" y="72" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="54" font-weight="800" fill="#002060" letter-spacing="1">AKBV</text><text x="136" y="100" font-family="system-ui, -apple-system, &quot;Segoe UI&quot;, Roboto, sans-serif" font-size="19" font-weight="500" fill="#4A5568">Alaska Budget Visualizer</text></svg><!-- /AKBV LOGO --></div>
 @@@MENU-HTML@@@
 <div id="disclaimer">
 <strong>DISCLAIMER:</strong> This is beta software, it's functionality and compatability have not been extensively tested. It has been made available for public access for convenience and any incidental/educational benefit it may provide. The information shown is not a comprehensive accounting. This software and the information displayed is offered with no guarantees or assurances of accuracy or validity and is provided for demonstration purposes only.<br /><br />

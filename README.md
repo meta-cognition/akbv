@@ -75,3 +75,7 @@ they were last downloaded).
   (offline, site down), the saved copy is used and AKBV says so.
 - **No:** the saved copies in `legfin/cache` are copied into the build instead (fast, works offline).
 - `legfin/get_fund_sheets.ahk` still downloads every fund sheet at once.
+
+## Logo
+
+The logo and the browser-tab icon are made by `tools/make_logo.py`. See [resources/logo/README.md](resources/logo/README.md) to change or remake them.
