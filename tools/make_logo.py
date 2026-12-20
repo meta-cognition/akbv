@@ -126,7 +126,7 @@ def replace_between(text, name, content, path):
 def update_pages():
     for path in PAGES:
         text = path.read_text(encoding="utf-8")
-        height = 52 if path.name == "base.html" else 64
+        height = 64 if path.name == "base.html" else 96
         text = replace_between(text, "AKBV LOGO", svg_logo(height), path)
         text = replace_between(text, "AKBV ICON", icon_link(), path)
         path.write_bytes(text.encode("utf-8"))
