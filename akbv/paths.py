@@ -6,7 +6,17 @@ ROOT = Path(__file__).resolve().parent.parent
 
 DB_PATH = ROOT / "sqlite" / "budget.db"
 IMPORT_BASE = ROOT / "sqlite" / "import.base"
-BUILDS = ROOT / "builds"
+
+
+def _user_documents():
+    """The user's Documents folder (Windows, Mac and Linux all have one), or the home folder if there is none."""
+    documents = Path.home() / "Documents"
+    return documents if documents.is_dir() else Path.home()
+
+
+# Builds are kept outside the code folder, so switching branches, pulling or re-cloning never touches them.
+BUILDS = _user_documents() / "AKBV builds"
+OLD_BUILDS = ROOT / "builds"   # where builds were kept before; moved to BUILDS when the app starts
 PROJECT_FILES = ROOT / "project_files"
 LEGFIN_CACHE = ROOT / "legfin" / "cache"
 TEMPLATES = ROOT / "resources" / "html_templates"

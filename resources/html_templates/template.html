@@ -128,10 +128,11 @@
 		/* Touch screens: a tapped flow's value (see tap-info in the script) */
 		#tap-info {
 			display: none; position: fixed; z-index: 1000; max-width: 90vw; pointer-events: none;
-			background: #fff; border: 1px solid #000; border-radius: 3px; padding: 6px 9px;
+			background: #444; color: #fff; border: 1px solid #fff; border-radius: 3px; padding: 6px 9px;
 			font-family: "Open Sans", verdana, arial, sans-serif; font-size: 13px; line-height: 1.35;
 			box-shadow: 2px 2px 6px rgba(0,0,0,0.3);
 		}
+		body.tap-open #myDiv .hoverlayer { display: none; }
 	</style>
 </head>
 <body>
@@ -270,34 +271,60 @@
 			}
 		}
 	});
-	// Touch screens (iPad, phones) have no hover, and Plotly's hover box closes as soon as the
-	// finger lifts. So a tap on a flow shows the same text in a box that stays until the next tap.
+	// Touch screens have no hover, and Plotly's hover box closes as soon as the finger lifts (or on
+	// any click). So clicking or tapping a flow shows the same text in a box that stays until the next
+	// click or tap. This works for every click, not only finger taps: some Windows touch screens send a
+	// finger tap to the browser as a mouse click, so the page can't tell a tap from a click.
 	var tapInfo = document.createElement('div');
 	tapInfo.id = 'tap-info';
 	document.body.appendChild(tapInfo);
-	var tapShownAt = 0, tapX = 0, tapY = 0;
-	// Touch-only devices (iPad, phones) say so with (hover: none). A Windows touch screen laptop has
-	// a mouse or trackpad too, so it doesn't: there, look at what made each tap (finger, pen or mouse).
-	var touchOnly = window.matchMedia && window.matchMedia('(hover: none)').matches;
-	var tapByTouch = false;
+	var tapShownAt = 0, tapX = 0, tapY = 0, tappedFlow = null;
 	document.addEventListener('pointerdown', function(e){
 		tapX = e.clientX; tapY = e.clientY;
-		tapByTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
 	}, true);
 	myPlot.on('plotly_click', function(data){
 		var point = data.points[0];
-		if (!(touchOnly || tapByTouch) || point.source === undefined || point.target === undefined) return;	// only flows
+		if (point.source === undefined || point.target === undefined) return;	// only flows
 		tapInfo.innerHTML = point.label;
+		// Same colors as Plotly's hover box: the flow's color at full strength, with white text and
+		// border on dark colors and dark grey (#444) on light ones (Plotly's own rule).
+		var rgb = flowRGB(point.color);
+		var ink = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000 < 128 ? '#fff' : '#444';
+		tapInfo.style.background = 'rgb(' + rgb.join(',') + ')';
+		tapInfo.style.color = ink;
+		tapInfo.style.borderColor = ink;
 		tapInfo.style.display = 'block';
+		tappedFlow = point.pointNumber;
+		document.body.classList.add('tap-open');	// hides Plotly's hover box so it doesn't blink
 		var x = Math.min(tapX + 12, window.innerWidth - tapInfo.offsetWidth - 8);
 		var y = tapY + 16 + tapInfo.offsetHeight > window.innerHeight ? tapY - tapInfo.offsetHeight - 16 : tapY + 16;
 		tapInfo.style.left = Math.max(8, x) + 'px';
 		tapInfo.style.top = Math.max(8, y) + 'px';
 		tapShownAt = Date.now();
 	});
+	function closeTapInfo(){
+		tapInfo.style.display = 'none';
+		tappedFlow = null;
+		document.body.classList.remove('tap-open');
+	}
 	document.addEventListener('click', function(){
-		if (Date.now() - tapShownAt > 400) tapInfo.style.display = 'none';	// any later tap closes it
+		if (Date.now() - tapShownAt > 400) closeTapInfo();	// any later tap closes it
 	});
+	// Moving onto a different flow or box brings Plotly's hover box back.
+	myPlot.on('plotly_hover', function(data){
+		var point = data.points[0];
+		var isTappedFlow = point.source !== undefined && point.pointNumber === tappedFlow;
+		if (tappedFlow !== null && !isTappedFlow) document.body.classList.remove('tap-open');
+	});
+	// A flow's color as [r, g, b], from "rgba(r,g,b,a)", "rgb(r,g,b)" or "#rrggbb".
+	function flowRGB(c){
+		c = String(c || '');
+		var m = c.match(/rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/);
+		if (m) return [Math.round(+m[1]), Math.round(+m[2]), Math.round(+m[3])];
+		m = c.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i);
+		if (m) return [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)];
+		return [68, 68, 68];
+	}
 	function resize_small(){
 		Plotly.relayout('myDiv', {	
 		height: @@@SMALLHEIGHT@@@
