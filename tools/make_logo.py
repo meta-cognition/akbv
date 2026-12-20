@@ -99,16 +99,46 @@ def svg_app_icon():
             f'fill="{NAVY}"/>{mark(**DARK)}</svg>')
 
 
-def svg_logo(height=None):
-    """The mark with "AKBV / Alaska Budget Visualizer" beside it, 480 x 120."""
-    size = f'height="{height}" width="{height * 4}"' if height else 'width="480" height="120"'
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" {size} role="img" '
+def svg_logo():
+    """The mark with "AKBV / Alaska Budget Visualizer" beside it, 384 x 120 (resources/logo/akbv-logo.svg).
+
+    The width is cut close to the end of the "Alaska Budget Visualizer" text, so the picture has
+    about the same space on its left and right and sits centered when a page centers it.
+    """
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 120" width="384" height="120" role="img" '
             f'aria-label="AKBV - Alaska Budget Visualizer"><title>AKBV - Alaska Budget Visualizer</title>'
             f'{mark(**LIGHT)}'
             f'<text x="134" y="72" font-family="{FONT}" font-size="54" font-weight="800" fill="{NAVY}" '
             f'letter-spacing="1">AKBV</text>'
             f'<text x="136" y="100" font-family="{FONT}" font-size="19" font-weight="500" fill="{TEXT_GRAY}">'
             f'Alaska Budget Visualizer</text></svg>')
+
+
+# The part of the 120 x 120 mark box that has something in it (boxes from x 16, star tip at y 7,
+# star's right point at x 110.5, boxes end at y 106), with a unit of space around it.
+MARK_BOX = (15, 6, 97, 101)
+
+
+def html_logo(height):
+    """The logo as the pages show it: the mark as a picture, the words as page text.
+
+    The browser measures the words itself, so the whole logo is exactly as wide as what is
+    drawn and sits centered whatever font the computer has. height is the mark's box height
+    in pixels, the same as the 120 box of the files in resources/logo/.
+    """
+    s = height / 120
+    x, y, w, h = MARK_BOX
+    px = lambda v: f"{v * s:.1f}px"
+    mark_svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {w} {h}" width="{w * s:.1f}" '
+                f'height="{h * s:.1f}" aria-hidden="true" style="display:block">{mark(**LIGHT)}</svg>')
+    return (f'<span class="akbv-logo" role="img" aria-label="AKBV - Alaska Budget Visualizer" '
+            f'title="AKBV - Alaska Budget Visualizer" style="display:inline-flex;align-items:center;'
+            f'gap:{px(22)};vertical-align:middle;font-family:{FONT};text-align:left;white-space:nowrap">'
+            f'{mark_svg}<span aria-hidden="true" style="display:flex;flex-direction:column;padding-top:{px(14)}">'
+            f'<span style="font-size:{px(54)};font-weight:800;color:{NAVY};letter-spacing:{px(1)};'
+            f'line-height:1">AKBV</span>'
+            f'<span style="font-size:{px(19)};font-weight:500;color:{TEXT_GRAY};line-height:1.3;'
+            f'padding-left:{px(2)}">Alaska Budget Visualizer</span></span></span>')
 
 
 def icon_link():
@@ -127,7 +157,7 @@ def update_pages():
     for path in PAGES:
         text = path.read_text(encoding="utf-8")
         height = 64 if path.name == "base.html" else 96
-        text = replace_between(text, "AKBV LOGO", svg_logo(height), path)
+        text = replace_between(text, "AKBV LOGO", html_logo(height), path)
         text = replace_between(text, "AKBV ICON", icon_link(), path)
         path.write_bytes(text.encode("utf-8"))
         print(f"updated {path.relative_to(ROOT)}")
@@ -144,7 +174,7 @@ def write_files():
 
 def write_pngs():
     from playwright.sync_api import sync_playwright  # only needed for --png
-    sizes = [("akbv-logo.svg", "akbv-logo.png", 960, 240), ("akbv-mark.svg", "akbv-mark-512.png", 512, 512),
+    sizes = [("akbv-logo.svg", "akbv-logo.png", 768, 240), ("akbv-mark.svg", "akbv-mark-512.png", 512, 512),
              ("akbv-app-icon.svg", "akbv-app-icon-512.png", 512, 512),
              ("akbv-app-icon.svg", "akbv-app-icon-180.png", 180, 180)]
     with sync_playwright() as p:
