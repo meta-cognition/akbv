@@ -8,7 +8,6 @@
 	<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 	<meta http-equiv="Pragma" content="no-cache" />
 	<meta http-equiv="Expires" content="0" />
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Tangerine">
 	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
 	<style>
 		.node-label-text-path { 
@@ -48,9 +47,11 @@
 		} 
 		*/
 		.akbv {
-			font-family: 'Tangerine', serif;
-			font-size: 36px;
-			text-shadow: 4px 4px 4px #aaa;
+			/* the AKBV app's font: the device's own (Segoe UI on Windows, San Francisco on iPad and Mac) */
+			font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+			font-size: 30px;
+			font-weight: 700;
+			text-shadow: 2px 2px 4px #bbb;
 			margin: auto auto 10px auto;
 			text-align:center;
 		}
