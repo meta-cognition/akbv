@@ -122,7 +122,7 @@ def home():
         s["fund_sheets_pulled"] = pulled.strftime("%Y-%m-%d") if pulled else None
     running = [j for j in JOBS.values() if j.status == "running"]
     fund_count, fund_list_saved = fund_list.info()
-    return render_template("home.html", scenarios=scenarios, builds=list_builds()[:30],
+    return render_template("home.html", scenarios=scenarios, builds=list_builds()[:30], builds_folder=str(paths.BUILDS),
                            fund_count=fund_count,
                            fund_list_saved=fund_list_saved.strftime("%Y-%m-%d") if fund_list_saved else None,
                            running=running)
@@ -434,12 +434,38 @@ def attach_project_pdf(date_created):
 
 # ------------------------------------------------------------------------ main
 
+def move_old_builds():
+    """Builds used to be kept in the code's builds folder. Move them to the builds folder in the user's
+    Documents. A build already there with the same name is left where it is."""
+    if not paths.OLD_BUILDS.is_dir():
+        return 0
+    moved = 0
+    for folder in sorted(paths.OLD_BUILDS.iterdir()):
+        if not (folder.is_dir() and folder.name.isdigit()):
+            continue
+        target = paths.BUILDS / folder.name
+        if target.exists():
+            print(f"Not moved, a build with this name is already in {paths.BUILDS}: {folder}")
+            continue
+        paths.BUILDS.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(folder), str(target))
+        moved += 1
+    return moved
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="akbv", description="Alaska Budget Visualizer in your browser.")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--no-browser", action="store_true", help="don't open a browser window")
     args = parser.parse_args(argv)
     url = f"http://127.0.0.1:{args.port}/"
+    try:
+        moved = move_old_builds()
+        if moved:
+            print(f"Moved {moved} earlier build(s) to {paths.BUILDS}")
+    except Exception as error:   # never stop the app from starting
+        print(f"Could not move earlier builds to {paths.BUILDS}: {error}")
+    print(f"Builds are kept in {paths.BUILDS}")
     try:
         seed_fund_sheets_from_builds()
     except Exception as error:   # never stop the app from starting

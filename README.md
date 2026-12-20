@@ -5,8 +5,11 @@ Alaska Budget Visualizer
 
 ## Running AKBV
 
-AKBV runs in your browser. It keeps its data in `sqlite/budget.db` and the `builds`, `project_files` and
-`legfin/cache` folders.
+AKBV runs in your browser. It keeps its data in `sqlite/budget.db` and the `project_files` and
+`legfin/cache` folders. Builds are kept outside the code, in an **AKBV builds** folder in your Documents folder
+(for example `C:\Users\<you>\Documents\AKBV builds`; your home folder if there is no Documents folder), so
+switching branches, pulling or cloning again never touches them. The home page shows the folder. Builds from the
+old `builds` folder are moved there the first time AKBV starts.
 
 With [Python 3](https://www.python.org/downloads/) installed (tick **Add python.exe to PATH** when installing),
 double-click **`Start AKBV.cmd`**. The first time, it installs what it needs (Flask and pypdf).
@@ -29,7 +32,7 @@ command window to stop it.
   You can check the budget names and fiscal year before importing. The import also downloads the fund sheets.
 - **Builds:** open a build's **Operating + Capital** page (`plot-budget.html`, the top page: fund groups into the
   operating and capital budgets; click Operating or Capital for that statewide page), or its operating or capital
-  index. Or reopen any earlier build, or **Delete** one (removes its folder from `builds`).
+  index. Or reopen any earlier build, or **Delete** one (removes its folder from AKBV builds).
 - **Fund list:** ABS **Export 1353** (Fund Code Listing) or **Export 1211** (Fund Codes) gives the type
   (UGF, DGF, Other, Federal) and name of every fund; either export works. Builds use it for funds newer than
   AKBV's built-in list, so they don't show up as "(e:Unknown)". Refresh it in the Fund list section of the home page.
