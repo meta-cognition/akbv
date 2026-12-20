@@ -103,7 +103,8 @@ def list_builds():
                 elif match:
                     title = match.group(1)
                 builds.append({"uid": folder.name, "title": title,
-                               "capital": (folder / "index-capital.html").exists()})
+                               "capital": (folder / "index-capital.html").exists(),
+                               "budget": (folder / "plot-budget.html").exists()})
     return builds
 
 
@@ -214,6 +215,47 @@ def seed_fund_sheets_from_builds():
                     break
 
 
+# ------------------------------------------------------------------- deleting
+
+@app.post("/scenarios/<date_created>/delete")
+def delete_scenario(date_created):
+    """Take a scenario out of the database, with its saved fund sheets and project PDFs. Builds are kept."""
+    if not date_created.isdigit():
+        abort(404)
+    if not JOB_LOCK.acquire(blocking=False):
+        return busy_redirect()
+    try:
+        database = dbmod.Database()
+        try:
+            scenario = database.scenario(date_created)
+        finally:
+            database.close()
+        if not scenario:
+            abort(404)
+        dbmod.remove_scenario(date_created)
+        shutil.rmtree(fund_sheets.scenario_dir(date_created), ignore_errors=True)
+        shutil.rmtree(paths.PROJECT_FILES / date_created, ignore_errors=True)
+    finally:
+        JOB_LOCK.release()
+    flash(f"Deleted {scenario_name(scenario)}. Its builds are still in the Builds list.")
+    return redirect(url_for("home"))
+
+
+@app.post("/builds/<uid>/delete")
+def delete_build(uid):
+    folder = paths.BUILDS / uid
+    if not uid.isdigit() or not folder.is_dir():
+        abort(404)
+    if not JOB_LOCK.acquire(blocking=False):
+        return busy_redirect()
+    try:
+        shutil.rmtree(folder)
+    finally:
+        JOB_LOCK.release()
+    flash(f"Deleted the build made {pretty_time(uid)}.")
+    return redirect(url_for("home"))
+
+
 # ---------------------------------------------------------------------- build
 
 @app.post("/scenarios/<date_created>/build")
@@ -252,7 +294,8 @@ def build(date_created):
         (folder / "akbv-build.txt").write_text(name, encoding="utf-8")
         (folder / "akbv-scenario.txt").write_text(date_created, encoding="utf-8")
         job.notes = builder.messages
-        job.links = [{"href": url_for_build(uid, "index.html"), "text": "Operating budget"},
+        job.links = [{"href": url_for_build(uid, "plot-budget.html"), "text": "Operating + Capital"},
+                     {"href": url_for_build(uid, "index.html"), "text": "Operating budget"},
                      {"href": url_for_build(uid, "index-capital.html"), "text": "Capital budget"}]
 
     job = start_job(f"Build: {name}", work)
