@@ -126,6 +126,13 @@
 			color: #777;
 			}
 
+		/* Touch screens: a tapped flow's value (see tap-info in the script) */
+		#tap-info {
+			display: none; position: fixed; z-index: 1000; max-width: 90vw; pointer-events: none;
+			background: #fff; border: 1px solid #000; border-radius: 3px; padding: 6px 9px;
+			font-family: "Open Sans", verdana, arial, sans-serif; font-size: 13px; line-height: 1.35;
+			box-shadow: 2px 2px 6px rgba(0,0,0,0.3);
+		}
 	</style>
 </head>
 <body>
@@ -263,6 +270,28 @@
 				// default
 			}
 		}
+	});
+	// Touch screens (iPad, phones) have no hover, and Plotly's hover box closes as soon as the
+	// finger lifts. So a tap on a flow shows the same text in a box that stays until the next tap.
+	var tapInfo = document.createElement('div');
+	tapInfo.id = 'tap-info';
+	document.body.appendChild(tapInfo);
+	var tapShownAt = 0, tapX = 0, tapY = 0;
+	var touchScreen = window.matchMedia && window.matchMedia('(hover: none)').matches;
+	document.addEventListener('pointerdown', function(e){ tapX = e.clientX; tapY = e.clientY; }, true);
+	myPlot.on('plotly_click', function(data){
+		var point = data.points[0];
+		if (!touchScreen || point.source === undefined || point.target === undefined) return;	// only flows
+		tapInfo.innerHTML = point.label;
+		tapInfo.style.display = 'block';
+		var x = Math.min(tapX + 12, window.innerWidth - tapInfo.offsetWidth - 8);
+		var y = tapY + 16 + tapInfo.offsetHeight > window.innerHeight ? tapY - tapInfo.offsetHeight - 16 : tapY + 16;
+		tapInfo.style.left = Math.max(8, x) + 'px';
+		tapInfo.style.top = Math.max(8, y) + 'px';
+		tapShownAt = Date.now();
+	});
+	document.addEventListener('click', function(){
+		if (Date.now() - tapShownAt > 400) tapInfo.style.display = 'none';	// any later tap closes it
 	});
 	function resize_small(){
 		Plotly.relayout('myDiv', {	
