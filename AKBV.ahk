@@ -36,13 +36,13 @@ sankey_object
 To Do: 
 
 [] add view names.
-[] links for project files. 
 [] automatic color iteration with pallette.
 [] document fund exports from abs.
 [] make select new files a button on gui, not automatic ask.
 [] make node_color function aware of fund_group color mismatch with line_type of expenditure, position.
 [] add dump_sql to all db error traps.
 
+[x] links for project files. 2026.12.17
 [x] verify amounts. 2023.07.08
 [x] remove sum_appropriations logic from build nodes 2023.07.08
 [x] remove 1328 export 2023.07.08
@@ -75,46 +75,22 @@ start()
 {
 	global
 	set_misc_variables()
+	needed_fund_codes := Map()	; filled by build_links with every fund code a page links to
 	DirCreate(build_directory)
 	
 	FileCopy(A_ScriptDir "\resources\js\plotly\plotly-latest.min.js", build_directory "\plotly-latest.min.js")
 	DirCreate(csv_directory)
 	DirCreate(legfin_directory)
 	DirCreate(omb_directory)
+	copy_project_files()
+	refresh_fund_sheets := ask_refresh_fund_sheets()
 
 	InitializeDepartments()
 	Initialize_Categories()
 	initialize_fund_translation()
 	do_operating()
 	do_capital()
-	/*
-	if MsgBox("Do you want to select a directory to copy OMB files?", "Question", 4) = "Yes"
-		{
-			SourceDir := ""
-			FileSelect("D", A_ScriptDir, "Select the directory containing OMB files:")
-			if SourceDir
-			{
-				; Ensure the destination directory exists
-				if !FileExist(DestDir)
-					FileCreateDir(DestDir)
-		
-				for File in FileGetFiles(SourceDir "\*.OMB")
-				{
-					FileCopy(File, omb_directory "\" File, true) ; Overwrite if exists
-				}
-		
-				MsgBox("All OMB files have been copied to: " . DestDir, "Info")
-			}
-			else
-			{
-				MsgBox("No directory selected. Operation canceled.", "Warning")
-			}
-		}
-		else
-		{
-			MsgBox("Operation canceled.", "Info")
-		}
-	*/
+	get_fund_sheets()
 	Run('explore "' build_directory '"')
 	WinWait(this_build_uid, , 60)
 	WinMove(A_ScreenWidth/2 - 500*(A_ScreenDPI/96), 150*(A_ScreenDPI/96), 1000*(A_ScreenDPI/96), 600*(A_ScreenDPI/96), this_build_uid)
@@ -492,8 +468,180 @@ import_files_to_database()
 
 	cmd := A_ComSpec ' /c ""sqlite3.exe" "budget.db" <"' uid '.base""'
 	RunWait(cmd, A_WorkingDir "\sqlite")
-	
+
+	if (project_pdf_path != "")
+		split_project_pdf(project_pdf_path, uid, file_272_path)
+
 	select_scenario()
+}
+;=======================================================================|
+; PROJECT PDFS
+; the capital project summaries pdf is split once per import into
+; project_files\<DATECREATED>\<refnum>.pdf by tools\split_projects.py,
+; then copied into each build's omb_files folder, where the capital
+; appropriation and allocation nodes link to (@@@OMBSOURCE@@@/<refnum>.pdf).
+;=======================================================================|
+project_files_directory(scenario_id)
+{
+	return A_ScriptDir "\project_files\" scenario_id
+}
+;=======================================================================|
+split_project_pdf(pdf_path, scenario_id, check_272_path := "")
+{
+	out_dir 	:= project_files_directory(scenario_id)
+	log_path 	:= out_dir "\split.log"
+	exe 		:= A_ScriptDir "\tools\split_projects.exe"
+	script 		:= A_ScriptDir "\tools\split_projects.py"
+	check_arg 	:= (check_272_path != "") ? ' --check-272 "' check_272_path '"' : ""
+	pip_hint 	:= "py -3 -m pip install -r tools\requirements.txt"
+
+	; use the prebuilt exe (built by github, no python needed), else python.
+	if FileExist(exe)
+		runners := ['"' exe '"']
+	else
+		runners := ['py -3 "' script '"', 'python "' script '"']
+
+	DirCreate(out_dir)
+	ToolTip("Splitting project PDF...")
+	exit_code := 9009
+	for runner in runners
+	{
+		; 9009 = command not found, so try the next way of starting python.
+		cmd := A_ComSpec ' /c "' runner ' "' pdf_path '" "' out_dir '"' check_arg ' > "' log_path '" 2>&1"'
+		exit_code := RunWait(cmd, A_ScriptDir, "Hide")
+		if (exit_code != 9009)
+			break
+	}
+	ToolTip()
+	log_text := FileExist(log_path) ? FileRead(log_path) : ""
+
+	if (exit_code = 9009)
+	{
+		MsgBox("tools\split_projects.exe is missing and Python was not found, so the project PDF was not split.`n`nGet the latest tools\split_projects.exe from GitHub, or install Python 3 and run:`n" pip_hint, "Project PDFs", 48)
+		return false
+	}
+	if !FileExist(out_dir "\*.pdf")
+	{
+		MsgBox("The project PDF could not be split:`n`n" log_text (FileExist(exe) ? "" : "`nIf pypdf is missing, run:`n" pip_hint), "Project PDFs", 16)
+		return false
+	}
+	; exit code 1 = files written, but with warnings in the log.
+	MsgBox(log_text, (exit_code = 0) ? "Project PDFs" : "Project PDFs - check warnings", (exit_code = 0) ? 64 : 48)
+	return true
+}
+;=======================================================================|
+copy_project_files()
+{
+	global
+	local source := project_files_directory(fetch_id)
+	local pdf := ""
+
+	if !FileExist(source "\*.pdf")
+	{
+		if (MsgBox("No project PDFs are stored for this scenario, so capital project links will not open.`n`nSelect the Capital Project Summaries PDF now?", "Project PDFs", "YesNo") = "Yes")
+		{
+			pdf := FileSelect( , A_ScriptDir "\abs exports\", "Capital Project Summaries PDF", '*.pdf')
+			if (pdf != "")
+				split_project_pdf(pdf, fetch_id)
+		}
+	}
+	if FileExist(source "\*.pdf")
+		FileCopy(source "\*.pdf", omb_directory, true)
+}
+;=======================================================================|
+; FUND SHEETS
+; fund nodes link to legfin_files\<fund code>.pdf. after the pages are built,
+; each linked fund's Fund Source Report is downloaded from Legislative Finance
+; into the build's legfin_files folder. every download is also kept in
+; legfin\cache. at the start of each build you're asked whether to download
+; fresh sheets or use legfin\cache, which is also used when a download fails.
+; (legfin\get_fund_sheets.ahk still downloads every fund sheet in one go.)
+;=======================================================================|
+ask_refresh_fund_sheets()
+{
+	cache_dir 	:= A_ScriptDir "\legfin\cache"
+	newest 		:= ""
+	count 		:= 0
+	Loop Files cache_dir "\*.pdf"
+	{
+		count++
+		if (A_LoopFileTimeModified > newest)
+			newest := A_LoopFileTimeModified
+	}
+	if count
+		saved := "Saved fund sheets: " count ", last downloaded " FormatTime(newest, "yyyy-MM-dd") "."
+	else
+		saved := "There are no saved fund sheets yet, so if you choose No, fund links will not open."
+	answer := MsgBox("Download the latest fund sheets from Legislative Finance for this build?`n`nThis takes a few minutes, at the end of the build. No uses the saved copies instead.`n`n" saved, "Fund sheets", "YesNo Icon?")
+	return (answer = "Yes")
+}
+;=======================================================================|
+get_fund_sheets()
+{
+	global
+	local cache_dir 	:= A_ScriptDir "\legfin\cache"
+	local url_base 		:= "https://www.legfin.akleg.gov/ReportsPHP/SelectReport.php?&ReportAbbrev=FUNDSOURCE&LimitFundCodes="
+	local failed 		:= []
+	local used_cache 	:= 0
+	local done 			:= 0
+	local msg 			:= ""
+	local fund_code, target, cached
+
+	DirCreate(cache_dir)
+	for fund_code in needed_fund_codes
+	{
+		done++
+		target 	:= legfin_directory "\" fund_code ".pdf"
+		cached 	:= cache_dir "\" fund_code ".pdf"
+		ToolTip("Fund sheets: " fund_code " (" done " of " needed_fund_codes.Count ")")
+		if (refresh_fund_sheets)
+		{
+			try
+			{
+				Download(url_base fund_code, target)
+				if !is_pdf_file(target)
+					throw Error("not a pdf")
+				FileCopy(target, cached, true)
+				Sleep(300) ; go easy on the legfin server.
+				continue
+			}
+			catch
+			{
+				try FileDelete(target)
+			}
+		}
+		if FileExist(cached)
+		{
+			FileCopy(cached, target, true)
+			used_cache += refresh_fund_sheets ? 1 : 0
+		}
+		else
+			failed.Push(fund_code)
+	}
+	ToolTip()
+
+	if (failed.Length || used_cache)
+	{
+		if used_cache
+			msg .= used_cache " fund sheet(s) could not be downloaded, so the copy in legfin\cache was used.`n`n"
+		if failed.Length
+		{
+			msg .= "No fund sheet for these funds, so their links will not open:`n"
+			for fund_code in failed
+				msg .= fund_code (A_Index < failed.Length ? ", " : "")
+		}
+		MsgBox(msg, "Fund sheets", 48)
+	}
+}
+;=======================================================================|
+is_pdf_file(path)
+{
+	if !FileExist(path)
+		return false
+	f := FileOpen(path, "r", "CP0")
+	head := f.Read(4)
+	f.Close()
+	return (head = "%PDF")
 }
 ;=======================================================================|
 translate_color_column(column)
@@ -913,7 +1061,11 @@ select_new_files(dummy_1, dummy_2)
 		SplitPath(file_1512_path,,&new_starting_directory)
 		file_272_path := FileSelect( , new_starting_directory, "From ABS Export Project Information (Appropriations with Allocations) (272)",'*.txt')       ;*[sankey_builder]
 		if (file_272_path = "")
-			select_scenario()	
+			select_scenario()
+
+		; optional: the capital project summaries pdf, split into one pdf per project after import.
+		SplitPath(file_272_path,,&new_starting_directory)
+		project_pdf_path := FileSelect( , new_starting_directory, "Optional: Capital Project Summaries PDF (Cancel to skip)",'*.pdf')
 
 		op_sceanrio := ""
 		cap_scenario := ""
@@ -1127,6 +1279,7 @@ build_links( source_column, target_column, grouping_column, value_column, color_
 					{
 						;this_identifier_text := "https://www.legfin.akleg.gov/ReportsPHP/SelectReport.php?&ReportAbbrev=FUNDSOURCE&LimitFundCodes=" this_fund_code
 						this_identifier_text := "@@@LEGFINSOURCE@@@/" this_fund_code ".pdf"
+						needed_fund_codes[this_fund_code] := true
 						if ( !HasHyperLinkVal(hyperlink_id, sankey_object.hyperlink_ids) )
 						{
 							sankey_object.hyperlink_ids.push( {id: hyperlink_id, link_identifier_text: this_identifier_text } )

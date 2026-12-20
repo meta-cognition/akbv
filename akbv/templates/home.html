@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block content %}
+{% if running %}
+<div class="flash">Running now: {% for job in running %}<a href="/jobs/{{ job.id }}">{{ job.title }}</a>{% endfor %}</div>
+{% endif %}
+
+<section>
+	<h2>Scenarios</h2>
+	{% if not scenarios %}<p class="muted">No scenarios yet. Import ABS files below.</p>{% else %}
+	<table>
+		<tr><th>FY</th><th>Operating (1512)</th><th>Capital (272)</th><th>Project PDFs</th><th>Imported</th><th></th></tr>
+		{% for s in scenarios %}
+		<tr>
+			<td class="num">{{ s.fiscal_year }}</td>
+			<td>{{ s.operating.alias if s.operating }} <span class="muted">({{ s.operating.scenario if s.operating }})</span></td>
+			<td>{{ s.capital.alias if s.capital }} <span class="muted">({{ s.capital.scenario if s.capital }})</span></td>
+			<td class="num">{{ s.project_pdfs or "none" }}</td>
+			<td class="muted" style="white-space:nowrap">{{ s.date_created | when }}</td>
+			<td class="actions">
+				<form method="post" action="/scenarios/{{ s.date_created }}/build">
+					<button type="submit">Build</button>
+					<input type="checkbox" name="refresh_fund_sheets" id="r{{ s.date_created }}" {% if not saved_sheets %}checked{% endif %}>
+					<label class="inline" for="r{{ s.date_created }}">Download latest fund sheets</label>
+				</form>
+				<details>
+					<summary>{{ "Replace" if s.project_pdfs else "Add" }} project PDF</summary>
+					<form method="post" action="/scenarios/{{ s.date_created }}/project-pdf" enctype="multipart/form-data">
+						<input type="file" name="project_pdf" accept=".pdf" required>
+						<button type="submit" class="secondary">Split PDF</button>
+					</form>
+				</details>
+			</td>
+		</tr>
+		{% endfor %}
+	</table>
+	<p class="muted">
+		Fund sheets: {% if saved_sheets %}{{ saved_sheets }} saved, last downloaded {{ newest_sheets }}.
+		Leave the box unticked to use the saved copies (faster, works offline); tick it to download the latest (a few minutes).
+		{% else %}none saved yet, so the first build should download them.{% endif %}
+	</p>
+	{% endif %}
+</section>
+
+<section>
+	<h2>Import ABS files</h2>
+	<form method="post" action="/import" enctype="multipart/form-data">
+		<div class="row">
+			<div><label>Operating export (Component Detail, 1512)</label><input type="file" name="file_1512" accept=".txt" required></div>
+			<div><label>Capital export (Project Information, 272)</label><input type="file" name="file_272" accept=".txt" required></div>
+			<div><label>Capital Project Summaries PDF <span class="muted">(optional)</span></label><input type="file" name="import_project_pdf" accept=".pdf"></div>
+			<div><label>Fund list: Export 1353 or 1211 <span class="muted">(optional, refreshes the fund list)</span></label><input type="file" name="import_fund_list" accept=".txt"></div>
+		</div>
+		<p><button type="submit">Next: check names</button></p>
+	</form>
+</section>
+
+<section>
+	<h2>Fund list</h2>
+	<p class="muted">
+		{% if fund_count %}{{ fund_count }} funds, saved {{ fund_list_saved }}.{% else %}No fund list saved yet.{% endif %}
+		Builds use it for the type (UGF, DGF, Other, Federal) and name of funds newer than AKBV's built-in list.
+		To refresh it, run <strong>Export 1353</strong> (Fund Code Listing) or <strong>Export 1211</strong> (Fund Codes)
+		in ABS and save the file here. A build asks for it when a scenario has a fund AKBV doesn't know.
+	</p>
+	<form method="post" action="/fund-list" enctype="multipart/form-data">
+		<input type="file" name="fund_list" accept=".txt" required>
+		<button type="submit" class="secondary">Save fund list (Export 1353 or 1211)</button>
+	</form>
+</section>
+
+<section>
+	<h2>Builds</h2>
+	{% if not builds %}<p class="muted">No builds yet.</p>{% else %}
+	<table>
+		<tr><th>Built</th><th>Scenario</th><th></th></tr>
+		{% for b in builds %}
+		<tr>
+			<td class="muted">{{ b.uid | when }}</td>
+			<td>{{ b.title }}</td>
+			<td><a class="button secondary" href="/builds/{{ b.uid }}/index.html" target="_blank">Operating</a>
+				{% if b.capital %}<a class="button secondary" href="/builds/{{ b.uid }}/index-capital.html" target="_blank">Capital</a>{% endif %}</td>
+		</tr>
+		{% endfor %}
+	</table>
+	<p class="muted">Builds are saved in the <code>builds</code> folder, the same as AKBV.ahk.</p>
+	{% endif %}
+</section>
+{% endblock %}

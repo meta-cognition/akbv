@@ -1,0 +1,271 @@
+FUND_CODE	SHORT_NAME	LONG_NAME	CLASS	ACTIVE
+1001	CBR Fund	Constitutional Budget Reserve Fund	U	Y
+1002	Fed Rcpts	Federal Receipts	F	Y
+1003	GF/Match	General Fund Match	U	Y
+1004	Gen Fund	Unrestricted General Fund Receipts	U	Y
+1005	GF/Prgm	General Fund/Program Receipts	D	Y
+1006	GF/MHTIA	General Fund/Mental Health Trust	O	N
+1007	I/A Rcpts	Interagency Receipts	O	Y
+1008	G/O Bonds	General Obligation Bonds	O	Y
+1009	Rev Bonds	Revenue Bonds	O	Y
+1010	UA/INT INC	University of Alaska Interest Income	D	N
+1011	Educ Trust	Alaska Advance College Tuition Payment Fund	O	N
+1012	Rail Enrgy	Railbelt Energy Fund	U	Y
+1013	Al/Drg RLF	Alcoholism and Drug Abuse Revolving Loan Fund	F	Y
+1014	Donat Comm	Donated Commodity/Handling Fee Account	F	Y
+1015	UA/DFA SVC	U/A Dormitory/Food/Auxiliary Service	D	N
+1016	CSSD Fed	CSSD Federal Incentive Payments	F	Y
+1017	Group Ben	Group Health and Life Benefits Fund	O	Y
+1018	EVOS Civil	Exxon Valdez Oil Spill Trust--Civil	O	Y
+1019	Reforest	Reforestation Fund	O	N
+1020	Grain Fund	Grain Reserve Loan Fund	D	N
+1021	Agric RLF	Agricultural Revolving Loan Fund	D	Y
+1022	Corp Rcpts	State Corporation Receipts	O	N
+1023	FICA Acct	FICA Administration Fund Account	O	Y
+1024	Fish/Game	Fish and Game Fund	O	Y
+1025	Sci/Tech	Science & Technology Endowment Income	D	N
+1026	HwyCapital	Highways Equipment Working Capital Fund	O	Y
+1027	IntAirport	International Airports Revenue Fund	O	Y
+1029	PERS Trust	Public Employees Retirement Trust Fund	O	Y
+1030	School Fnd	School Fund	D	Y
+1031	Sec Injury	Second Injury Fund Reserve Account	D	Y
+1032	Fish Fund	Fishermen's Fund	D	Y
+1033	Surpl Prop	Surplus Federal Property Revolving Fund	F	Y
+1034	Teach Ret	Teachers Retirement Trust Fund	O	Y
+1035	Vet Loan	Veterans Revolving Loan Fund	D	N
+1036	Cm Fish Ln	Commercial Fishing Loan Fund	D	Y
+1037	GF/MH	General Fund / Mental Health	U	Y
+1038	UA/STF SVC	U/A Student Tuition/Fees/Services	D	N
+1039	UA/ICR	Unallocated Indirect Cost Recovery	D	Y
+1040	Real Est	Real Estate Recovery Fund	D	Y
+1041	PF ERA	Permanent Fund Earnings Reserve Account	U	Y
+1042	Jud Retire	Judicial Retirement System	O	Y
+1043	Impact Aid	Federal Impact Aid for K-12 Schools	F	Y
+1044	ADRF	Alaska Debt Retirement Fund	O	Y
+1045	Nat Guard	National Guard & Naval Militia Retirement System	O	Y
+1046	Stdnt Loan	Student Revolving Loan Fund	O	N
+1047	Title 20	Title XX	F	N
+1048	Univ Rcpt	University of Alaska Restricted Receipts	D	Y
+1049	Trng Bldg	Training and Building Fund	D	Y
+1050	PFD Fund	Permanent Fund Dividend Fund	O	Y
+1051	RuralEcDev	Rural Economic Development Initiative Fund	D	N
+1052	Oil/Haz Fd	Oil/Hazardous Release Prevention & Response Fund	D	Y
+1053	Invst Loss	Investment Loss Trust Fund	U	N
+1054	STEP	Employment Assistance and Training Program Account	D	Y
+1055	IA/OIL HAZ	Interagency/Oil & Hazardous Waste	O	Y
+1056	Elect Svc	Electrical Service Extension Fund	D	N
+1057	Small Bus	Small Business Loan Fund	D	N
+1058	Trsm Loan	Tourism Revolving Loan Fund	D	N
+1059	Corr. Ind.	Correctional Industries Fund	D	N
+1061	CIP Rcpts	Capital Improvement Project Receipts	O	Y
+1062	Power Proj	Power Project Loan Fund	D	Y
+1063	NPR Fund	National Petroleum Reserve-Alaska Special Revenue Fund	F	Y
+1064	House Loan	Housing Assistance Loan Fund	D	N
+1065	Rural Elec	Rural Electrification Revolving Loan Fund	D	N
+1066	Pub School	Public School Trust Fund	O	Y
+1067	Mining RLF	Mining Revolving Loan Fund	D	N
+1068	Child Care	Child Care Revolving Loan Fund	D	N
+1069	Hist Dist	Historical District Revolving Loan Fund	D	N
+1070	FishEn RLF	Fisheries Enhancement Revolving Loan Fund	D	Y
+1071	Alt Energy	Alternative Energy Revolving Loan Fund	D	N
+1072	Res Energy	Residential Energy Conservation Loan Fund	D	N
+1073	Pwr Dv RLF	Power Development Revolving Loan Fund	D	N
+1074	Bulk Fuel	Bulk Fuel Revolving Loan Fund	D	Y
+1075	Cln Wtr Fd	Alaska Clean Water Fund	O	Y
+1076	Marine Hwy	Alaska Marine Highway System Fund	D	Y
+1077	Gifts/Grnt	Gifts/Grants/Bequests	O	N
+1078	Sr Housing	Senior Housing Loan Fund	D	N
+1079	Storg Tank	Underground Storage Tank Revolving Loan Fund	D	N
+1080	Schl Const	School Construction Fund	D	N
+1081	Info Svc	Information Services Fund	O	Y
+1082	Vessel Rep	AMHS Vessel Replacement Fund	D	Y
+1083	Educ Facil	Education Facilities Maint & Construction	D	N
+1084	Alyeska	Alyeska Settlement Fund	O	N
+1085	Rail InTie	Railbelt Intertie Reserve Fund	D	N
+1086	SE Energy	Southeast Energy Fund	D	N
+1087	Muni Match	Municipal Matching Grant Fund	D	N
+1088	UnInc Mtch	Unincorporated Matching Grant Fund	D	N
+1089	Power Cost	Power Cost Equalization Fund	D	N
+1090	4 Dam Pool	Four Dam Pool Transfer Fund	D	N
+1091	GF/Desig	General Funds - Designated	O	N
+1092	MHTAAR	Mental Health Trust Authority Authorized Receipts	O	Y
+1093	Clean Air	Clean Air Protection Fund	O	Y
+1094	MHT Admin	Mental Health Trust Administration	O	Y
+1095	Med Facil	Medical Facilities Authority Fund	O	N
+1097	AETNA Res	Group Health and Life Benefits Fund (AS 39.30.095)	O	N
+1098	ChildTrErn	Children's Trust Earnings	D	N
+1099	ChildTrPrn	Children's Trust Principal	D	N
+1100	Drk Wtr Fd	Alaska Drinking Water Fund	O	Y
+1101	AAC Fund	Alaska Aerospace Corporation Fund	O	Y
+1102	AIDEA Rcpt	Alaska Industrial Development & Export Authority Receipts	O	Y
+1103	AHFC Rcpts	Alaska Housing Finance Corporation Receipts	O	Y
+1104	AMBB Rcpts	Alaska Municipal Bond Bank Receipts	O	Y
+1105	PF Gross	Permanent Fund Corporation Gross Receipts	O	Y
+1106	ASLC Rcpts	Alaska Student Loan Corporation Receipts	O	Y
+1107	AEA Rcpts	Alaska Energy Authority Corporate Receipts	O	Y
+1108	Stat Desig	Statutory Designated Program Receipts	O	Y
+1109	Test Fish	Test Fisheries Receipts	D	Y
+1110	APUC Rcpts	Alaska Public Utility Commission	D	N
+1111	FishFndInc	Fishermans Fund Income	D	N
+1112	IntAptCons	International Airports Construction Fund	O	Y
+1113	AHFC Bonds	Alaska Housing Finance Corporation Statewide Bonds	O	Y
+1114	EVOS Rest	Exxon Valdez Oil Spill Restoration Fund	O	N
+1115	InT/BuEnIn	International Trade and Business Endowment Income	D	N
+1116	Dis Relief	Disaster Relief Fund	O	Y
+1117	RS Sm BusF	Randolph Sheppard Small Business Fund	O	Y
+1118	Pioneers'	Pioneers' Homes Receipts	D	N
+1119	Tobac Setl	Tobacco Settlement	U	N
+1120	MotorFuel	Motor Fuel Tax Increase	U	N
+1123	Care/Trmnt	Care and Treatment - FY88	D	N
+1124	Res Receip	Resource Assessment Receipts - FY88	D	N
+1125	APA Plant	APA Plant Maintenance & Operation - FY88	D	N
+1126	Cont Reimb	Contract Services Reimbursement - FY88	O	N
+1127	User Fees	User Fees - FY88	D	N
+1128	Child Sup	Child Support Enforcement - FY88	D	N
+1129	Legal Recp	Legal Settlement Receipts - FY88	U	N
+1130	Handcap Fn	Handicapped Vendor Facility Fund - FY88	F	N
+1131	RR Fund	Alaska Railroad Revenue Fund - FY85, FY86, FY87	D	N
+1132	Publ/Other	Publications and Other Services - FY88	D	N
+1133	CSSD Reimb	CSSD Administrative Cost Reimbursement	F	Y
+1134	F&G CFP	Fish and Game Criminal Fines and Penalties	D	Y
+1135	AMHS Dup	Marine Highway Duplicated Expenditures	D	N
+1136	SBS IA	Inactive-SBS Inter Agency Receipts	O	N
+1137	DComp IA	Inactive-Deferred Compensation Inter Agency Receipts	O	N
+1138	Hlth I/A	Inactive-Health Inter-Agency Receipts	O	N
+1139	AHFC Div	Alaska Housing Finance Corporation Dividend	U	Y
+1140	AIDEA Div	Alaska Industrial Development and Export Authority Dividend	U	Y
+1141	RCA Rcpts	Regulatory Commission of Alaska Receipts	D	Y
+1142	RHIF/MM	Retiree Health Ins Fund/Major Medical	O	N
+1143	RHIF/LTC	Retiree Health Ins Fund/Long-Term Care Fund	O	N
+1144	CWF Bond	Clean Water Fund Bond Receipts	O	Y
+1145	AIPP Fund	Art in Public Places Fund	O	Y
+1146	Fee Supp	Inactive-Fee Supported Increase	D	N
+1147	PublicBldg	Public Building Fund	O	Y
+1148	AATP Fund	Accelerated Alaska Transportation Projects Fund	O	N
+1149	TAPL Fund	Trans-Alaska Pipeline Liability Fund	F	N
+1150	ASLC Div	Alaska Student Loan Corporatin Dividend	U	N
+1151	VoTech Ed	Technical Vocational Education Program Account	D	Y
+1152	AFSC Rcpts	AK Fire Standards Council Receipts	O	N
+1153	State Land	State Land Disposal Income Fund	D	Y
+1154	Shore Fish	Shore Fisheries Development Lease Program	D	Y
+1155	Timber Rcp	Timber Sale Receipts	D	Y
+1156	Rcpt Svcs	Receipt Supported Services	D	Y
+1157	Wrkrs Safe	Workers Safety and Compensation Administration Account	D	Y
+1159	DWF Bond	Drinking Water Fund Bond Receipts	O	Y
+1160	M/C Protec	Marine/Coastal Protection-Inactive	F	N
+1161	RRD Fund	Renewable Resources Development Fund-Inactive	D	N
+1162	AOGCC Rcpt	Alaska Oil & Gas Conservation Commission Receipts	D	Y
+1163	COP	Certificates of Participation	O	Y
+1164	Rural Dev	Rural Development Initiative Fund	D	Y
+1165	CBR/MH	CBR/Mental Health	O	N
+1166	Vessel Com	Commercial Passenger Vessel Environmental Compliance Fund	O	Y
+1167	NTSC Bond	Northern Tobacco Securitization Corporation Bonds	O	N
+1168	Tob Ed/Ces	Tobacco Use Education and Cessation Fund	D	Y
+1169	PCE Endow	Power Cost Equalization Endowment Fund	D	Y
+1170	SBED RLF	Small Business Economic Development Revolving Loan Fund	D	Y
+1171	Rest Just	Restorative Justice Account	O	Y
+1172	Bldg Safe	Building Safety Account	D	Y
+1173	GF MisEarn	GF Miscellaneous Earnings	U	Y
+1174	UA I/A	University of Alaska Intra-Agency Transfers	O	Y
+1175	BLic&Corp	Business License and Corporation Filing Fees and Taxes	D	Y
+1176	Sci/T End	Science and Technology Endowment Fund	D	N
+1177	ITB Endow	International Trade and Business Endowment	O	N
+1178	temp code	temporary code	U	Y
+1179	PFC	Passenger Facility Charges	O	Y
+1180	A/D T&P Fd	Alcohol and Other Drug Abuse Treatment & Prevention Fund	D	Y
+1181	Vets Endow	Alaska Veterans' Memorial Endowment Fund	O	Y
+1182	Ed Cn/Mnt	Educational and Museum Facility Design/Const/MajorMaint Fund	O	Y
+1183	Trans Proj	Transportation Project Fund	O	N
+1184	GOB DSFund	General Obligation Bond Debt Service Fund	D	Y
+1185	Elect Fund	Election Fund (Help America Vote Act)	O	Y
+1186	ASLC Bonds	Alaska Student Loan Corporation Bond Proceeds	O	N
+1187	Fed MH	Federal Mental Health	F	N
+1188	Fed Unrstr	Federal Unrestricted Receipts	F	Y
+1189	Sr Care	Senior Care Fund	D	N
+1190	Adak Air	Adak Airport Operations	F	Y
+1191	DEED CIP	DEED CIP Fund Equity Account	D	N
+1192	Mine Trust	Mine Reclamation Trust Fund	O	Y
+1193	MaintGrant	Major Maintenance Grant Fund	D	Y
+1194	F&G Nonded	Fish and Game Nondedicated Receipts	D	N
+1195	Snow Rcpts	Snow Machine Registration Receipts	D	Y
+1196	Master LOC	Master Lease Line of Credit	O	Y
+1197	AK Cap Fnd	Alaska Capital Income Fund	D	Y
+1198	F&GRevBond	Alaska Fish and Game Revenue Bond Redemption Fund	O	Y
+1199	Sportfish	Alaska Sport Fishing Enterprise Account	O	Y
+1200	VehRntlTax	Vehicle Rental Tax Receipts	D	Y
+1201	CFEC Rcpts	Commercial Fisheries Entry Commission Receipts	D	Y
+1202	Anat Fnd	Anatomical Gift Awareness Fund	D	Y
+1203	WCBenGF	Workers' Compensation Benefits Guarantee Fund	D	Y
+1205	Ocn Ranger	Berth Fees for the Ocean Ranger Program	O	Y
+1206	CVP Tax	Commercial Vessel Passenger Excise Tax	O	Y
+1207	Cr Shp Imp	Regional Cruise Ship Impact Fund	O	N
+1208	BF Brdg LF	Bulk Fuel Bridge Loan Fund	D	N
+1209	Capstone	Alaska Capstone Avionics Revolving Loan Fund	D	Y
+1210	Ren Energy	Renewable Energy Grant Fund	D	Y
+1211	Gamble Tax	Cruise Ship Gambling Tax	U	Y
+1212	Stimulus09	Federal Stimulus: ARRA 2009	F	Y
+1213	AHCC	Alaska Housing Capital Corporation	U	Y
+1214	WhitTunnel	Whittier Tunnel Toll Receipts	O	Y
+1215	UCR Rcpts	Unified Carrier Registration Receipts	O	Y
+1216	Boat Rcpts	Boat Registration Fees	D	Y
+1217	NGF Earn	Non-GF Miscellaneous Earnings	O	Y
+1218	146(c)code	AS 37.05.146(c) codes that are not GFPR	D	N
+1219	Emrng Tech	Emerging Energy Technology Fund	O	Y
+1220	Crime VCF	Crime Victim Compensation Fund	O	Y
+1221	Legal Serv	Civil Legal Services Fund	D	Y
+1222	REAA Fund	REAA and Small Municipal School District School Fund	O	Y
+1223	CharterRLF	Commercial Charter Fisheries RLF	D	Y
+1224	MariculRLF	Mariculture Revolving Loan Fund	D	Y
+1225	CQuota RLF	Community Quota Entity Revolving Loan Fund	D	Y
+1226	High Ed	Alaska Higher Education Investment Fund	D	Y
+1227	Micro RLF	Alaska Microloan Revolving Loan Fund	D	Y
+1228	UGFSequest	UGF Associated with Sequestration	U	N
+1229	AGDC-ISP	In-State Natural Gas Pipeline Fund	O	Y
+1230	CleanAdmin	Alaska Clean Water Administrative Fund	O	Y
+1231	DrinkAdmin	Alaska Drinking Water Administrative Fund	O	Y
+1232	ISPF-I/A	In-State Natural Gas Pipeline Fund--Interagency	O	Y
+1233	MBB Bonds	Municipal Bond Bank Bonds	O	Y
+1234	LicPlates	Special License Plates Receipts	D	Y
+1235	AGDC-LNG	Alaska Liquefied Natural Gas Project Fund	O	Y
+1236	AK LNG I/A	Alaska Liquefied Natural Gas Project Fund I/A	O	Y
+1237	VocRehab S	Voc Rehab Small Business Enterprise Revolving Fund	D	Y
+1238	VaccAssess	Vaccine Assessment Account	O	Y
+1239	AvFuel Tax	Aviation Fuel Tax Account	O	Y
+1241	GF/LNG	General Fund / Liquified Natural Gas	U	Y
+1243	SBR Fund	Statutory Budget Reserve Fund	U	Y
+1244	AirptRcpts	Rural Airport Receipts	O	Y
+1245	AirPrt IA	Rural Airport Receipts I/A	O	Y
+1246	RcdvsmFund	Recidivism Reduction Fund	D	Y
+1247	MedRecover	Medicaid Monetary Recoveries	D	Y
+1248	ACHI Fund	Alaska Comprehensive Health Insurance Fund	D	Y
+1249	Motor Fuel	Motor Fuel Tax Receipts	D	Y
+1250	Maint Cap	Maintenance and Capital Fund	U	N
+1253	STA Bonds	Bonds subject to appropriation	O	Y
+1254	MET Fund	Marijuana Education and Treatment Fund	D	Y
+1255	Sec Inv Ed	Securities Investor Education and Training Fund	O	N
+1256	Ed Endow	Education Endowment Fund	O	Y
+1257	PFD Raffle	Dividend Raffle Fund	O	Y
+1258	CIF UGF	UGF Deposits to the CIF	U	Y
+1261	Shared Tax	Shared Taxes	D	Y
+1262	Roy to PF	Non-mandatory Royalty Deposits to the Permanent Fund	D	Y
+1265	COVID Fed	COVID-19 Federal	F	Y
+1266	COVID UGF	COVID UGF	U	N
+1267	FTA CRRSAA	FTA Coronavirus Response and Relief Appropriations Act	F	Y
+1268	MH Tr Res	Mental Health Trust Reserve	D	N
+1269	CSLFRF	Coronavirus State and Local Fiscal Recovery Fund	F	Y
+1270	FHWA CRRSA	Federal Highway Administration CRRSAA Funding	F	Y
+1271	ARPA Rev R	ARPA Revenue Replacement	U	Y
+1272	FTDesigRev	Revenue Designated for Fund Transfers	D	Y
+1273	AbandonVeh	Abandoned Motor Vehicle Fund	D	Y
+1275	AIDEAResrv	AIDEA Reserves	O	Y
+1276	DerelVesF	Derelict Vessel Prevention Program Fund	O	Y
+1277	ArcticWG	Arctic Winter Games Team Alaska Trust Fund	D	Y
+1278	Reapprops	Reappropriations	O	Y
+1279	ParentLeav	Parental Leave	D	Y
+2000	Bond Funds	Bond Proceeds	O	Y
+2001	Bonds MH	Bond Proceeds Mental Health	O	Y
+9000	Unkn UGF	Unknown UGF Fund Source	U	Y
+9001	Unknwn Fed	Unknown Federal Fund Source	F	Y
+9002	Unknwn Oth	Unknown Other Fund Source	O	Y
+9003	Unkn DGF	Unknown DGF Fund Source	D	Y
+9999	No specif.	No specific fund source	O	Y

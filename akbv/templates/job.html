@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} - AKBV{% endblock %}
+{% block content %}
+<section>
+	<h2 id="title">{{ job.title }}</h2>
+	<p id="status" class="muted">Working... you can leave this page open.</p>
+	<div id="links"></div>
+	<div id="notes"></div>
+	<pre class="log" id="log"></pre>
+	<p><a href="/">Back to scenarios</a></p>
+</section>
+<script>
+const logBox = document.getElementById("log");
+async function poll() {
+	const response = await fetch("/jobs/{{ job.id }}.json");
+	const job = await response.json();
+	const atBottom = logBox.scrollTop + logBox.clientHeight >= logBox.scrollHeight - 20;
+	logBox.textContent = job.lines.join("\n");
+	if (atBottom) logBox.scrollTop = logBox.scrollHeight;
+	const status = document.getElementById("status");
+	if (job.status === "running") { setTimeout(poll, 1000); return; }
+	status.textContent = job.status === "done" ? "Done." : "This did not finish. The last lines below say why.";
+	status.className = job.status === "done" ? "" : "flash";
+	document.getElementById("links").innerHTML = job.links.map(l =>
+		`<a class="button" href="${l.href}" ${l.href.startsWith("/builds/") ? 'target="_blank"' : ""}>${l.text}</a> `).join("");
+	if (job.notes.length) {
+		const box = document.getElementById("notes");
+		box.className = "flash";
+		box.style.marginTop = "14px";
+		box.innerHTML = "<strong>Notes</strong><ul>" + job.notes.map(n => `<li>${n.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</li>`).join("") + "</ul>";
+	}
+}
+poll();
+</script>
+{% endblock %}
