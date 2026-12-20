@@ -9,29 +9,36 @@
 	<h2>Scenarios</h2>
 	{% if not scenarios %}<p class="muted">No scenarios yet. Import ABS files below.</p>{% else %}
 	<table>
-		<tr><th>FY</th><th>Operating (1512)</th><th>Capital (272)</th><th>Project PDFs</th><th>Fund sheets</th><th>Imported</th><th></th></tr>
+		<tr><th>FY</th><th>Operating (1512)</th><th>Capital (272)</th><th>Project<br>PDFs</th><th>Fund<br>sheets</th><th>Imported</th><th></th></tr>
 		{% for s in scenarios %}
 		<tr>
 			<td class="num">{{ s.fiscal_year }}</td>
-			<td>{{ s.operating.alias if s.operating }} <span class="muted">({{ s.operating.scenario if s.operating }})</span></td>
-			<td>{{ s.capital.alias if s.capital }} <span class="muted">({{ s.capital.scenario if s.capital }})</span></td>
+			<td class="name">{{ s.operating.alias if s.operating }}<div class="muted small">scenario {{ s.operating.scenario if s.operating }}</div></td>
+			<td class="name">{{ s.capital.alias if s.capital }}<div class="muted small">scenario {{ s.capital.scenario if s.capital }}</div></td>
 			<td class="num">{{ s.project_pdfs or "none" }}</td>
-			<td>{% if s.fund_sheets %}{{ s.fund_sheets }} <span class="muted" style="white-space:nowrap">pulled {{ s.fund_sheets_pulled }}</span>{% else %}<span class="muted">none</span>{% endif %}</td>
+			<td class="num">{% if s.fund_sheets %}{{ s.fund_sheets }}<div class="muted small" style="white-space:nowrap">{{ s.fund_sheets_pulled }}</div>{% else %}<span class="muted">none</span>{% endif %}</td>
 			<td class="muted" style="white-space:nowrap">{{ s.date_created | when }}</td>
 			<td class="actions">
 				<form method="post" action="/scenarios/{{ s.date_created }}/build">
 					<button type="submit">Build</button>
 				</form>
-				<form method="post" action="/scenarios/{{ s.date_created }}/fund-sheets" class="inline-form"
-					onsubmit="return confirm('Download this scenario\'s fund sheets again and replace the saved ones? Builds you already made keep theirs.')">
-					<button type="submit" class="secondary">Refresh fund sheets</button>
-				</form>
-				<details>
-					<summary>{{ "Replace" if s.project_pdfs else "Add" }} project PDF</summary>
-					<form method="post" action="/scenarios/{{ s.date_created }}/project-pdf" enctype="multipart/form-data">
-						{{ file_picker("project_pdf", "pdf", "Choose Capital Project Summaries PDF", required=True) }}
-						<button type="submit" class="secondary">Split PDF</button>
-					</form>
+				<details class="more">
+					<summary class="button secondary">More ▾</summary>
+					<div class="menu">
+						<form method="post" action="/scenarios/{{ s.date_created }}/fund-sheets" onsubmit="return confirm(this.dataset.confirm)"
+							data-confirm="Download this scenario's fund sheets again and replace the saved ones? Builds you already made keep theirs.">
+							<button type="submit" class="secondary">Refresh fund sheets</button>
+						</form>
+						<form method="post" action="/scenarios/{{ s.date_created }}/project-pdf" enctype="multipart/form-data">
+							<div class="menu-label">{{ "Replace" if s.project_pdfs else "Add" }} project PDF</div>
+							{{ file_picker("project_pdf", "pdf", "Choose Capital Project Summaries PDF", required=True) }}
+							<button type="submit" class="secondary">Split PDF</button>
+						</form>
+						<form method="post" action="/scenarios/{{ s.date_created }}/delete" onsubmit="return confirm(this.dataset.confirm)"
+							data-confirm="Delete {{ s.operating.alias if s.operating }} / {{ s.capital.alias if s.capital }} (FY{{ s.fiscal_year }})?&#10;&#10;This removes it from the database, with its saved fund sheets and project PDFs. Its builds are kept.">
+							<button type="submit" class="danger">Delete scenario</button>
+						</form>
+					</div>
 				</details>
 			</td>
 		</tr>
@@ -66,7 +73,7 @@
 	</p>
 	<form method="post" action="/fund-list" enctype="multipart/form-data">
 		{{ file_picker("fund_list", "fundlist", "Choose Export 1353 or 1211 (fund list)", required=True) }}
-		<button type="submit">Save fund list</button>
+		<p><button type="submit">Save fund list</button></p>
 	</form>
 </section>
 
@@ -80,7 +87,11 @@
 			<td class="muted">{{ b.uid | when }}</td>
 			<td>{{ b.title }}</td>
 			<td><a class="button secondary" href="/builds/{{ b.uid }}/index.html" target="_blank">Operating</a>
-				{% if b.capital %}<a class="button secondary" href="/builds/{{ b.uid }}/index-capital.html" target="_blank">Capital</a>{% endif %}</td>
+				{% if b.capital %}<a class="button secondary" href="/builds/{{ b.uid }}/index-capital.html" target="_blank">Capital</a>{% endif %}
+				<form method="post" action="/builds/{{ b.uid }}/delete" class="inline-form" onsubmit="return confirm(this.dataset.confirm)"
+					data-confirm="Delete the build of {{ b.title }} made {{ b.uid | when }}?&#10;&#10;Its pages and files are removed from the builds folder. The scenario is kept.">
+					<button type="submit" class="danger">Delete</button>
+				</form></td>
 		</tr>
 		{% endfor %}
 	</table>
