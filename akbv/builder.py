@@ -310,7 +310,14 @@ class Builder:
             for name, total in result:
                 if ahk.eq(self.format_mode, "dollars") and current_column in ("DEPT_NAME", "RDU_NAME", "COMP_NAME"):
                     line_type = "Capital" if ahk.eq(self.this_plot_name, "plot-capital") else "Revenue"
-                    total = self.sum_sql("SCEN1_AMOUNT", f"LINE_TYPE='{line_type}' AND {current_column}='{cln(name)}'")
+                    # A box is drawn per name, but names like "Commissioner's Office" are used in several
+                    # departments. So add up the revenue of the RDU or component numbers (unique IDs) behind
+                    # this box on this page, not of every row in the budget with this name. Department names
+                    # are unique (and capital rows have no department number), so departments stay by name.
+                    num = {"RDU_NAME": "RDU_NUM", "COMP_NAME": "COMP_NUM"}.get(current_column, current_column)
+                    total = self.sum_sql("SCEN1_AMOUNT",
+                        f"LINE_TYPE='{line_type}' AND {num} IN "
+                        f"(SELECT {num} FROM \"{self.sql_table}\" WHERE {self.sql_filter} AND {current_column}='{cln(name)}')")
                 project_link = ""
                 if self.add_project_links and current_column in ("RDU_NAME", "COMP_NAME"):
                     num = "RDU" if current_column == "RDU_NAME" else "COMP"
