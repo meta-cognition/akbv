@@ -19,6 +19,14 @@ POSITION_LABELS = "Permanent Part-Time|Permanent Full-Time|Non-Permanent"
 
 
 BUDGET_PAGE = "plot-budget.html"   # the top page: operating and capital together
+
+
+def menu_order(dept):
+    """Index order: every "Department of ..." alphabetically, then all the others alphabetically."""
+    name = dept["readable_name"]
+    return (not name.startswith("Department of"), name.lower())
+
+
 GO_UP_BUTTON = '<button onclick="goBack()"><< Go Up/Back One Level</button>&nbsp;|&nbsp;'
 
 
@@ -98,7 +106,6 @@ class Builder:
         return self.build_directory
 
     def set_misc_variables(self):
-        self.json_value_format = 'valueformat: "$,.1f",'
         self.format_mode = "dollars"
         self.show_values_in_labels = True
         self.menu_html = ""
@@ -118,10 +125,21 @@ class Builder:
         self.html_color_legend = ahk_continuation(ref.HTML_COLOR_LEGEND_RAW)
 
     def InitializeDepartments(self):
-        self.department_list = []
-        for abs_name, readable in ref.DEPARTMENTS:
-            folder = ahk.lower(abs_name).replace(" ", "-").replace("&", "and")
-            self.department_list.append({"abs_name": abs_name, "readable_name": readable, "folder_name": folder})
+        """One department per department number (DEPT_NUM) in the 1512 export, so a department that is new
+        gets its pages and one that is gone gets none. The full name ("Department of Law") comes from the
+        built-in list; a department it doesn't know shows its 1512 name."""
+        self.department_list = [
+            self.department_entry(num, abs_name)
+            for num, abs_name in self.db.rows(
+                f'SELECT DEPT_NUM, MIN(DEPT_NAME) FROM "{self.operating_table}" '
+                f"WHERE LINE_TYPE != 'Capital' AND DEPT_NUM != '' GROUP BY DEPT_NUM;")]
+        self.department_list.sort(key=menu_order)
+
+    @staticmethod
+    def department_entry(num, abs_name, readable=None):
+        readable = readable or dict(ref.DEPARTMENTS).get(abs_name, abs_name)
+        folder = ahk.lower(abs_name).replace(" ", "-").replace("&", "and")
+        return {"num": str(num), "abs_name": abs_name, "readable_name": readable, "folder_name": folder}
 
     # ------------------------------------------------------------ project PDFs
 
@@ -477,7 +495,10 @@ class Builder:
         html = r(html, "@@@NODEJSLINK@@@", self.javascript_links)
         html = r(html, "@@@LEGFINSOURCE@@@", up + "legfin_files")
         html = r(html, "@@@OMBSOURCE@@@", up + "omb_files")
-        html = r(html, "@@@VALUEFORMAT@@@", self.json_value_format)
+        # Plotly's own number format: a count on position pages, dollars everywhere else. Set per page, so
+        # it doesn't carry over from whichever page was built before.
+        value_format = ",f" if self.format_mode == "positions" else "$,.1f"
+        html = r(html, "@@@VALUEFORMAT@@@", f'valueformat: "{value_format}",')
         if self.show_values_in_labels:
             html = r(html, "@@@NODEHOVERTEMPLATE@@@", 'hovertemplate: "%{label}<extra></extra>",')
         else:
@@ -689,7 +710,6 @@ class Builder:
     def build_department_pcn_sankey(self, department_abs, department_readable, department_folder):
         self.parent_levels = 1
         self.format_mode = "positions"
-        self.json_value_format = 'valueformat: ",f",'
         self.show_values_in_labels = True
         self.abs_department_name = department_abs
         sum_filter = f"DEPT_NAME='{department_abs}' AND LINE_TYPE='Position Count'"
@@ -763,6 +783,18 @@ class Builder:
         for row in rows:
             by_refnum.setdefault(col(row, reference_number_column), row)
 
+        # The 272 names departments differently ("Department of Law" for the 1512's "Law"), so match them
+        # by department number, which both exports share. A number the 1512 doesn't have keeps its 272 name.
+        dept_num_index = [n.lower() for n in names].index("dept_num")
+        operating_by_num = {d["num"]: d for d in self.department_list}
+        capital_by_num = {}
+        for row in rows:
+            num = str(row[dept_num_index]).strip()
+            if num and num not in capital_by_num:
+                capital_by_num[num] = operating_by_num.get(num) or self.department_entry(
+                    num, col(row, department_column), col(row, department_column))
+        self.capital_department_list = sorted(capital_by_num.values(), key=menu_order)
+
         inserts = []
         for row in rows:
             entry_type = col(row, entry_type_column).strip()
@@ -787,7 +819,8 @@ class Builder:
                 if ahk.greater_than_zero(value):
                     amount = repr(ahk.as_number(value) / 1000)
                     fund = self.translate_fund_to_operating(names[index])
-                    inserts.append((col(row, department_column), appropriation, rdu_ref, allocation, comp_ref,
+                    dept = capital_by_num.get(str(row[dept_num_index]).strip())
+                    inserts.append((dept["abs_name"] if dept else col(row, department_column), appropriation, rdu_ref, allocation, comp_ref,
                                     fund, "Capital", self.fund_type(fund), amount))
         self.db.conn.executemany(
             f'INSERT INTO "{self.operating_table}" ("DEPT_NAME","RDU_NAME","RDU_NUM","COMP_NAME","COMP_NUM",'
@@ -922,7 +955,7 @@ class Builder:
         self.menu_html += m
 
     def build_capital_department(self):
-        for key, dept in enumerate(self.department_list, start=1):
+        for key, dept in enumerate(self.capital_department_list, start=1):
             self.replace_in_file(self.statewide_capital_output_file, "@@@" + dept["abs_name"] + "@@@",
                                  dept["folder_name"])
             self.sql_filter = f"LINE_TYPE='Capital' AND DEPT_NAME='{dept['abs_name']}'"

@@ -1,6 +1,7 @@
 """Fixed data from AKBV.ahk, extracted by script so it matches the AutoHotkey version exactly."""
 
-# (abs_name, readable_name), in menu order. InitializeDepartments()
+# (abs_name, readable_name): the full name shown for each department name in the 1512 export. The index
+# order and which departments get pages come from the exports themselves (InitializeDepartments).
 DEPARTMENTS = [('Governor', 'Office of the Governor'),
  ('Administration', 'Department of Administration'),
  ('Law', 'Department of Law'),
