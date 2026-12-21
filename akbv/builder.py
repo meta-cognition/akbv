@@ -106,7 +106,6 @@ class Builder:
         return self.build_directory
 
     def set_misc_variables(self):
-        self.json_value_format = 'valueformat: "$,.1f",'
         self.format_mode = "dollars"
         self.show_values_in_labels = True
         self.menu_html = ""
@@ -496,7 +495,10 @@ class Builder:
         html = r(html, "@@@NODEJSLINK@@@", self.javascript_links)
         html = r(html, "@@@LEGFINSOURCE@@@", up + "legfin_files")
         html = r(html, "@@@OMBSOURCE@@@", up + "omb_files")
-        html = r(html, "@@@VALUEFORMAT@@@", self.json_value_format)
+        # Plotly's own number format: a count on position pages, dollars everywhere else. Set per page, so
+        # it doesn't carry over from whichever page was built before.
+        value_format = ",f" if self.format_mode == "positions" else "$,.1f"
+        html = r(html, "@@@VALUEFORMAT@@@", f'valueformat: "{value_format}",')
         if self.show_values_in_labels:
             html = r(html, "@@@NODEHOVERTEMPLATE@@@", 'hovertemplate: "%{label}<extra></extra>",')
         else:
@@ -708,7 +710,6 @@ class Builder:
     def build_department_pcn_sankey(self, department_abs, department_readable, department_folder):
         self.parent_levels = 1
         self.format_mode = "positions"
-        self.json_value_format = 'valueformat: ",f",'
         self.show_values_in_labels = True
         self.abs_department_name = department_abs
         sum_filter = f"DEPT_NAME='{department_abs}' AND LINE_TYPE='Position Count'"
